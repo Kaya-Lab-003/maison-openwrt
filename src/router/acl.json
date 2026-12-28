@@ -1,0 +1,40 @@
+{
+  "maison": {
+    "description": "Console Maison",
+    "read": {
+      "ubus": {
+        "system": [ "board", "info" ],
+        "session": [ "access", "destroy" ],
+        "network.interface": [ "dump" ],
+        "luci-rpc": [ "getNetworkDevices", "getDHCPLeases" ],
+        "luci": [ "getConntrackList" ],
+        "iwinfo": [ "info", "assoclist" ],
+        "log": [ "read" ],
+        "uci": [ "get" ]
+      },
+      "uci": [ "firewall", "maison", "system" ]
+    },
+    "write": {
+      "ubus": {
+        "uci": [ "set", "add", "delete", "revert", "apply", "confirm" ],
+        "network": [ "get_proto_handlers" ],
+        "file": [ "exec" ],
+        "iwinfo": [ "scan", "freqlist", "txpowerlist" ],
+        "network.interface": [ "renew" ],
+        "luci.wireguard": [ "getWgInstances", "generateKeyPair", "generatePsk" ]
+      },
+      "uci": [ "firewall", "wireless", "network", "dhcp", "system", "maison", "dropbear", "maison_ssh" ],
+      "file": {
+        "/usr/bin/apk search *": [ "exec" ],
+        "/bin/opkg list *": [ "exec" ],
+        "/usr/libexec/maison/terminal": [ "exec" ]
+      }
+    }
+  },
+  "maison-admin": {
+    "description": "Console Maison, sessions SSH",
+    "read": {
+      "uci": [ "maison_ssh" ]
+    }
+  }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'self';img-src data:;frame-src 'self' http://*:7691 http://*:7692 http://*:7693"
+    />
+    <title>Maison, console du routeur</title>
+    <style>
+      /*@CSS@*/
+    </style>
+  </head>
+  <body>
+    <main id="entree">
+      <h1>Console du routeur</h1>
+      <form id="f">
+        <label for="u">Compte</label
+        ><input id="u" type="text" value="maison" autocomplete="username" autocapitalize="none" required />
+        <label for="p">Mot de passe</label
+        ><input id="p" type="password" autocomplete="current-password" required /><button class="b">
+          Se connecter
+        </button>
+      </form>
+      <p id="msg" class="err" role="alert"></p>
+      <p class="doux">« maison » consulte. « root » peut aussi modifier.</p>
+      <p><button class="l lg" type="button" lang="en">English</button></p>
+      <p><button class="l" id="demo" type="button">Voir la démo avec des données fictives</button></p>
+    </main>
+    <div id="app" hidden>
+      <header class="haut">
+        <button class="b sec" id="burger" type="button" aria-expanded="false">Menu</button
+        ><span class="titre" id="nom"></span><span id="frais"></span><span class="role" id="role"></span
+        ><button class="l" id="bt" type="button">Thème</button
+        ><button class="l lg" type="button" lang="en">English</button><a href="/cgi-bin/luci/">LuCI</a
+        ><button class="l" id="out" type="button">Quitter</button>
+      </header>
+      <nav id="nav" aria-label="Sections"></nav>
+      <main>
+        <div class="tete">
+          <h1 id="h"></h1>
+          <input type="search" id="q" placeholder="Filtrer" aria-label="Filtrer la liste" />
+          <div id="actions"></div>
+        </div>
+        <div id="vue"></div>
+        <section id="terms" aria-label="Terminaux ouverts" hidden>
+          <div id="tonglets"></div>
+          <div id="tcorps"></div>
+        </section>
+      </main>
+    </div>
+    <dialog id="dlg" aria-labelledby="dt"></dialog>
+    <div id="toast" role="status" hidden></div>
+    <script>
+      /*@JS@*/
+    </script>
+  </body>
+</html>
