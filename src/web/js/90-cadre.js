@@ -43,9 +43,9 @@ const QUOTIDIEN = ["carte", "appareils", "wifi", "invites", "horaires", "filtre"
       return new Set();
     }
   })();
-// EN: Two-level menu. Open groups are remembered in this browser; the group of the current screen is always open.
-// FR : Menu à deux niveaux. Les groupes ouverts sont retenus dans ce navigateur ; celui de l’écran affiché reste ouvert.
-function menu() {
+// EN: Two-level menu. Open groups are remembered in this browser. Going to a screen opens its group (entree), but any group can be folded, even that one.
+// FR : Menu à deux niveaux. Les groupes ouverts sont retenus dans ce navigateur. Aller à un écran ouvre son groupe (entree), mais chacun peut être replié, même celui-là.
+function menu(entree) {
   const b = (k, n) =>
       h(
         "button",
@@ -55,22 +55,24 @@ function menu() {
       ),
     g = {};
   for (const [k, v] of Object.entries(V)) if (!ICONE[k]) (g[v[0]] = g[v[0]] || []).push(k);
+  if (entree) for (const [t, l] of Object.entries(g)) if (l.includes(page)) ouverts.add(t);
   const groupe = ([t, l]) => {
-    const on = ouverts.has(t) || l.includes(page);
+    const on = ouverts.has(t);
     return [
       h(
         "button",
         {
-          class: "grp",
+          class: "grp" + (!on && l.includes(page) ? " ici" : ""),
           type: "button",
           "aria-expanded": String(on),
           on: () => {
-            if (l.includes(page)) return;
             ouverts[on ? "delete" : "add"](t);
             try {
               localStorage.setItem("maison-menu", JSON.stringify([...ouverts]));
             } catch (e) {}
             menu();
+            const z = [...document.querySelectorAll("#nl .grp")].find((x) => x.textContent === _(t));
+            if (z) z.focus();
           },
         },
         t,
@@ -78,7 +80,9 @@ function menu() {
       ...(on ? l.map((k) => b(k, V[k][1])) : []),
     ];
   };
-  const ouvert = !!document.querySelector("#nl details[open]"),
+  const dl = document.querySelector("#nl details"),
+    dansLuci = page.startsWith("luci/"),
+    ouvert = dansLuci && entree ? true : dl ? dl.open : dansLuci,
     L = luciMenu || [];
   $("nav").replaceChildren(
     h(
@@ -91,7 +95,7 @@ function menu() {
       L.length
         ? h(
             "details",
-            { open: ouvert || page.startsWith("luci/") },
+            { open: ouvert },
             h("summary", "", "LuCI avancé"),
             h("p", { class: "note" }, "Les menus d’origine d’OpenWrt."),
             ...L.flatMap(([t, l]) => [h("h2", "", t), ...l.map(([p, n]) => b("luci/" + p, n))]),
@@ -105,7 +109,7 @@ function aller(k) {
   $("q").value = "";
   $("nav").classList.remove("ouvert");
   $("burger").setAttribute("aria-expanded", "false");
-  menu();
+  menu(true);
   dessiner();
   boucle();
   if (admin) chargerPage();

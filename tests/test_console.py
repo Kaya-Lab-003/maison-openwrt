@@ -982,6 +982,18 @@ with sync_playwright() as p:
     fr = g.frame_locator("#vue iframe")
     print(fr.locator("#maincontent").inner_text(), "| cadre caché:", not fr.locator(".brand").is_visible())
     g.screenshot(path="l1.png")
+    # EN: any menu group can be folded, even the one of the current screen. FR : tout groupe se replie, même celui de l’écran affiché.
+    g.click("#nl summary")
+    g.click('#nl .grp:text-is("Outils")')
+    assert g.locator("#nl details[open]").count() == 0, "LuCI avancé se rouvre"
+    g.click('#nl .grp:text-is("Outils")')
+    assert g.locator("#nl details[open]").count() == 0, "LuCI avancé se rouvre"
+    nav("Interfaces")
+    grp_ = g.locator('#nl .grp:text-is("Réseau")')
+    grp_.click()
+    g.wait_for_timeout(2500)
+    assert grp_.get_attribute("aria-expanded") == "false", "groupe impossible à replier"
+    grp_.click()
     print("== terminal")
     nav("Terminal SSH")
     g.wait_for_timeout(500)

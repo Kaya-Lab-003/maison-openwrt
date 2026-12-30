@@ -1,5 +1,11 @@
 # Changelog / Journal des versions
 
+## 1.1.1 (2026-12-29)
+
+**EN** Fixed: in the menu, the group of the current screen (and "Advanced LuCI") could not be folded.
+
+**FR** Corrigé : dans le menu, le groupe de l'écran affiché (et « LuCI avancé ») ne pouvait pas être replié.
+
 ## 1.1.0 (2026-12-29)
 
 **EN** New home page with a live network map, a two-level menu (everyday tasks first, advanced settings folded), quick search with Ctrl+K, a "?" next to technical words. New: ad blocking in one click, guest Wi-Fi with a QR code, device names and icons, parental controls on one page, a step-by-step connection check. Fixed: WPA3 is no longer offered on Broadcom Wi-Fi such as the Netgear R8000, where it prevented devices from connecting. One version for every router: WPA3 stays the default wherever the chip supports it. Checked on a simulated router, reports from real ones are welcome. `docs/index.html` is an online demo for GitHub Pages.

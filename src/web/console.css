@@ -798,6 +798,10 @@ nav #nl > button {
 nav #nl > button:not(:has(svg)):not(.grp) {
   padding-left: 2.2rem;
 }
+nav #nl > button.grp.ici {
+  border-color: var(--cable);
+  font-weight: 600;
+}
 nav #nl > button.grp::before {
   content: "";
   width: 0.4rem;
