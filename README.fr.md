@@ -141,6 +141,8 @@ Python 3 suffit. Si [esbuild](https://esbuild.github.io/) est installé, la page
 
 **Maison est créée et maintenue par Adnen Yakoubi, Kaya Lab** (impression 3D et formation), Québec, Canada.
 
+Développée avec l'aide de [Claude](https://claude.com), l'assistant IA d'Anthropic.
+
 YouTube [@Kaya_Lab_003](https://www.youtube.com/@Kaya_Lab_003) · Instagram [@kaya_lab003](https://www.instagram.com/kaya_lab003) · TikTok [@kaya.lab](https://www.tiktok.com/@kaya.lab)
 
 Maison s'appuie sur le travail des communautés [OpenWrt](https://openwrt.org) et [LuCI](https://github.com/openwrt/luci). Ajouts facultatifs : [WireGuard](https://www.wireguard.com), [ttyd](https://github.com/tsl0922/ttyd) et OpenSSH. C'est un projet indépendant, ni affilié à eux, ni approuvé par eux.
