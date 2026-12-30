@@ -4,7 +4,7 @@
 
 [Français](README.fr.md) · [Install](#install) · [VPN](#join-your-home-network-by-vpn) · [Demo page](dist/demo.html) (download, open, then "See the demo") · [Architecture](docs/architecture.md)
 
-![Dashboard](docs/images/dashboard-en.png)
+![Network map](docs/images/map-en.png)
 
 Maison ("home" in French) puts everyday router tasks one click away: see what is happening, cut a device off, open a port, split your network, join your home VPN from a phone. It is organised like an enterprise firewall console, but written in plain words, in English and French.
 
@@ -14,6 +14,7 @@ It is a single page served by the router itself. No cloud, no account, no tracki
 
 | Area | Features |
 |---|---|
+| **Everyday** | Live network map, device names, pause and schedules, guest Wi-Fi with a QR code, ad blocking, connection check |
 | **Dashboard** | Internet status, live throughput, ports, memory, alerts, top users |
 | **Network** | Interfaces, Wi-Fi (networks, radios, change of source), VLANs per port, isolated guest networks, DHCP, DNS, static routes |
 | **Policies** | Firewall rules by zone pair, port forwards, zones, NAT, address groups, WireGuard VPN with QR codes |
@@ -21,6 +22,10 @@ It is a single page served by the router itself. No cloud, no account, no tracki
 | **Tools** | SSH terminal in the browser, ping, traceroute, DNS lookup |
 | **System** | Packages, services, scheduled tasks, SSH keys, LEDs, backup, restore, OpenWrt upgrade |
 
+**Quick search:** `Ctrl+K`, then an everyday word such as "ads" or "guest". **Help:** a "?" explains technical words where they appear.
+
+![Ad blocking](docs/images/adblock-en.png)
+![Parental controls](docs/images/parental-en.png)
 ![Firewall rules](docs/images/firewall-en.png)
 ![VLANs and ports](docs/images/vlan-en.png)
 
@@ -77,7 +82,7 @@ The VPN links your phone or laptop to your home through an encrypted [WireGuard]
 
 **Steps**
 
-1. Sign in to Maison as `root`, then open **Policies > VPN**.
+1. Sign in to Maison as `root`, then open **VPN**.
 2. Click **Create the VPN**, enter your public address or domain name, and keep UDP port 51820.
 3. Click **Add a device**, name it and choose what goes through the VPN:
    - **All internet traffic and home**, useful on public Wi-Fi;
@@ -108,6 +113,7 @@ Device lost or sold? Click **Remove** next to its name: its access is withdrawn.
 | Device | OpenWrt | Status |
 |---|---|---|
 | TP-Link Archer AX23 v1 | 25.12.7 | In daily use by the author. VLANs, guest networks and the most recent screens still need field confirmation |
+| Netgear R8000 | 25.12.7 | Installs and runs. Wi-Fi with WPA2 only (Broadcom chip), the rest needs confirmation |
 
 Tried it on another router? [Tell us](CONTRIBUTING.md), working or not.
 

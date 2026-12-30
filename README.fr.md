@@ -4,7 +4,7 @@
 
 [English](README.md) · [Installer](#installer) · [VPN](#rejoindre-la-maison-en-vpn) · [Page de démo](dist/demo.html) (télécharge, ouvre, puis « Voir la démo ») · [Architecture](docs/architecture.md)
 
-![Tableau de bord](docs/images/dashboard-fr.png)
+![Carte du réseau](docs/images/map-fr.png)
 
 Maison met les tâches courantes à un clic : voir ce qui se passe, couper un appareil, ouvrir un port, séparer ton réseau, rejoindre la maison en VPN depuis ton téléphone. Elle est organisée comme la console d'un pare-feu d'entreprise, mais avec des mots simples, en français et en anglais.
 
@@ -14,6 +14,7 @@ C'est une seule page, servie par le routeur lui-même. Pas de cloud, pas de comp
 
 | Domaine | Fonctions |
 |---|---|
+| **Au quotidien** | Carte du réseau en direct, noms d'appareils, pause et horaires, Wi-Fi invités avec code QR, blocage des pubs, vérification de la connexion |
 | **Tableau de bord** | État d'Internet, débit en direct, prises, mémoire, alertes, plus gros utilisateurs |
 | **Réseau** | Interfaces, Wi-Fi (réseaux, radios, changement de source), VLAN par prise, réseaux invités isolés, DHCP, DNS, routes statiques |
 | **Politiques** | Règles de pare-feu par paire de zones, redirections de ports, zones, NAT, groupes d'adresses, VPN WireGuard avec codes QR |
@@ -21,6 +22,10 @@ C'est une seule page, servie par le routeur lui-même. Pas de cloud, pas de comp
 | **Outils** | Terminal SSH dans le navigateur, ping, traceroute, résolution DNS |
 | **Système** | Logiciels, services, tâches planifiées, clés SSH, voyants, sauvegarde, restauration, mise à jour d'OpenWrt |
 
+**Recherche rapide :** `Ctrl+K`, puis un mot de tous les jours, comme « pub » ou « invité ». **Aide :** un « ? » explique les mots techniques là où ils apparaissent.
+
+![Blocage des pubs](docs/images/adblock-fr.png)
+![Contrôle parental](docs/images/parental-fr.png)
 ![Règles de pare-feu](docs/images/firewall-fr.png)
 ![VLAN et prises](docs/images/vlan-fr.png)
 
@@ -77,7 +82,7 @@ Le VPN relie ton téléphone ou ton portable à la maison par un tunnel chiffré
 
 **Les étapes**
 
-1. Connecte-toi à Maison avec `root`, puis ouvre **Politiques > VPN**.
+1. Connecte-toi à Maison avec `root`, puis ouvre **VPN**.
 2. Clique sur **Créer le VPN**, écris ton adresse publique ou ton nom de domaine, et garde le port UDP 51820.
 3. Clique sur **Ajouter un appareil**, donne-lui un nom et choisis ce qui passe par le VPN :
    - **Tout Internet et la maison**, utile sur un Wi-Fi public ;
@@ -108,6 +113,7 @@ Appareil perdu ou vendu ? Clique sur **Supprimer** à côté de son nom : son ac
 | Appareil | OpenWrt | État |
 |---|---|---|
 | TP-Link Archer AX23 v1 | 25.12.7 | Utilisé au quotidien par l'auteur. Les VLAN, les réseaux invités et les écrans les plus récents restent à confirmer sur le terrain |
+| Netgear R8000 | 25.12.7 | S'installe et s'affiche. Wi-Fi en WPA2 seulement (puce Broadcom), le reste est à confirmer |
 
 Tu l'as essayée sur un autre routeur ? [Dis-le-nous](CONTRIBUTING.md), que ça marche ou non.
 

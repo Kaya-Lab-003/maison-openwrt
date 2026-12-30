@@ -27,12 +27,12 @@ async function lire() {
       ["iwinfo", "info", { device: x }],
       ["iwinfo", "assoclist", { device: x }],
     ]),
-    veut = page === "trafic" ? 9000 : page === "etat" ? 19000 : 1e12;
+    veut = page === "trafic" ? 9000 : page === "etat" || page === "carte" ? 19000 : 1e12;
   const besoinCt = t - tct > veut || (!ct && veut < 1e12),
     k = c.length;
   if (besoinCt) c.push(["luci", "getConntrackList"]);
   const kf = c.length,
-    bf = !fw || ["regles", "redir", "zones", "nat", "groupes", "wifi", "interfaces"].includes(page);
+    bf = !fw || ["regles", "redir", "zones", "nat", "groupes", "wifi", "interfaces", "horaires", "filtre"].includes(page);
   if (bf) c.push(["uci", "get", { config: "firewall" }]);
   const kw = c.length,
     bw = admin && (!wl || page === "wifi");
@@ -41,7 +41,7 @@ async function lire() {
     bj = page === "journal";
   if (bj) c.push(["log", "read", { lines: 300, stream: false, oneshot: true }]);
   const km = c.length,
-    bm = ["horaires", "vpn", "blocage", "reglages"].includes(page);
+    bm = !ma || ["horaires", "vpn", "blocage", "reglages"].includes(page);
   if (bm) c.push(["uci", "get", { config: "maison" }], ["uci", "get", { config: "system" }]);
   const kv = c.length,
     bv = page === "vpn" && admin;
@@ -55,6 +55,7 @@ async function lire() {
     extra = admin
       ? {
           appareils: ["uci", "get", { config: "dhcp" }],
+          carte: ["uci", "get", { config: "dhcp" }],
           services: ["rc", "list"],
           processus: ["luci", "getProcessList"],
         }[page]
@@ -75,7 +76,7 @@ async function lire() {
   });
   if (extra) {
     const v = x[ke];
-    if (page === "appareils") dh = v ? Object.values(v.values || {}) : null;
+    if (page === "appareils" || page === "carte") dh = v ? Object.values(v.values || {}) : null;
     else if (page === "services") rcs = v;
     else procs = v ? v.result || [] : null;
   }
@@ -141,8 +142,9 @@ async function lire() {
 const zone = (i) => (fw || []).find((z) => z[".type"] === "zone" && liste(z.network).includes(i));
 const nomIp = (ip) => {
   const x = S.l.find((z) => z.ipaddr === ip) || S.l6.find((z) => z.ip6addr === ip);
-  return x && x.hostname
-    ? x.hostname
+  const f = x && fiche(x.macaddr);
+  return f || (x && x.hostname)
+    ? (f && f.name) || x.hostname
     : S.n.some((i) =>
           [...(i["ipv4-address"] || []), ...(i["ipv6-address"] || [])].some((a) => a.address === ip),
         )

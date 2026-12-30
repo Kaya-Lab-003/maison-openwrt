@@ -64,6 +64,8 @@ def main():
     script = lire("installer/installer.sh").replace("@FICHIERS@\n", "".join(morceaux))
     (DIST / "maison-openwrt.sh").write_text(script, encoding="utf-8", newline="\n")
     (DIST / "demo.html").write_text(page, encoding="utf-8", newline="\n")
+    # EN: online demo for GitHub Pages (source: main, folder /docs). FR : démo en ligne pour GitHub Pages.
+    (ICI / "docs/index.html").write_text(page, encoding="utf-8", newline="\n")
     for p in sorted(DIST.iterdir()):
         print(f"{p.name}: {p.stat().st_size // 1024} KB")
 

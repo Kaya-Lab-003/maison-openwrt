@@ -145,7 +145,7 @@ def uci(m, a, who):
         )
         if not ok:
             return [6]
-    base = staged.setdefault(who, copy.deepcopy(CFG)) if m != "get" else staged.get(who, CFG)
+    base = staged.setdefault(who, copy.deepcopy(CFG)) if m in ("set", "add", "delete") else staged.get(who, CFG)
     if m == "get":
         return [0, {"values": base[c].get(a["section"]) if "section" in a else base[c]}]
     if m == "set":
@@ -161,7 +161,7 @@ def uci(m, a, who):
         else:
             del base[c][a["section"]]
     if m == "revert":
-        staged.pop(who)
+        staged.pop(who, None)
     if m == "apply":
         backup = CFG
         CFG = staged.pop(who)
@@ -334,6 +334,14 @@ def ans(o, m, a):
     if m == "exec" and "sysupgrade" in a["command"]:
         appels.append((m, a))
         return {"code": 0, "stdout": ""}
+    if m == "exec" and a["command"].endswith("nslookup") and len(a["params"]) == 2:
+        nom = a["params"][0]
+        ip = "" if st.get("panne") else ("0.0.0.17" if st.get("filtre") else "203.0.113.4") if "double" in nom else "203.0.113.9"
+        fin = f"Name:\t{nom}\nAddress: {ip}\n" if ip else f"** server can't find {nom}: SERVFAIL\n"
+        return {"code": 0 if ip else 1, "stdout": "Server:\t\t127.0.0.1\nAddress:\t127.0.0.1:53\n\n" + fin}
+    if m == "exec" and a["command"].endswith("ping") and a["params"][:2] == ["-c", "2"]:
+        n = 0 if st.get("panne") and a["params"][-1] != "192.168.2.1" else 2
+        return {"code": 0 if n else 1, "stdout": f"2 packets transmitted, {n} packets received, {100 - 50 * n}% packet loss\n"}
     if m in ("init", "setPassword", "reboot", "exec"):
         appels.append((m, a))
         return {"result": True, "stdout": "PING <b>ok</b>", "stderr": ""}
@@ -405,7 +413,7 @@ def ans(o, m, a):
         return {
             "phy": "phy1" if d in ("radio1", "phy1-ap0") else "phy0",
             "hwmodes": ["ac", "ax"] if d == "radio1" else ["n", "ax"],
-            "hardware": {"name": "MT7915E"},
+            "hardware": {"name": st.get("puce", "MT7915E")},
             **(
                 {
                     "ssid": "Source",
@@ -600,6 +608,7 @@ with sync_playwright() as p:
 
     nav = lambda t: (g.click(f'nav button:text-is("{t}")'), g.wait_for_timeout(500))
     toast = lambda: g.inner_text("#toast")
+    g.add_init_script('localStorage.setItem("maison-menu",JSON.stringify(["Système","Réseau","Politiques","Outils","Journaux"]))')
     g.goto("http://127.0.0.1:8099/")
     g.evaluate("attente=1500")
     login("maison", "x")
@@ -617,7 +626,7 @@ with sync_playwright() as p:
         "VPN",
         "Diagnostic",
         "Appareils",
-        "Horaires d’accès",
+        "Contrôle parental",
         "Page de blocage",
         "Terminal SSH",
         "Réglages",
@@ -858,10 +867,15 @@ with sync_playwright() as p:
     print(g.inner_text(".sortie"), appels[-1])
     g.wait_for_timeout(4500)
     print("gardé après rafraîchissement:", g.input_value(".outil input"))
-    g.fill("#nq", "dns")
+    g.keyboard.press("Control+k")
+    g.fill("#pq", "adresse fixe")
     g.wait_for_timeout(200)
-    print("recherche:", g.locator("#nl button").all_inner_texts())
-    g.fill("#nq", "")
+    assert g.locator(".res").first.inner_text().startswith("DHCP et DNS"), g.locator(".res").all_inner_texts()
+    g.fill("#pq", "tabl")
+    g.keyboard.press("Enter")
+    g.wait_for_timeout(300)
+    assert "Tablette" in g.inner_text("dialog h2")
+    g.keyboard.press("Escape")
     print("== vlan")
     nav("VLAN et prises")
     g.wait_for_timeout(500)
@@ -1216,7 +1230,7 @@ with sync_playwright() as p:
     g.click("dialog .sec")
     print("jamais flashé:", not any("sysupgrade" in str(z) for z in appels))
     print("== horaires")
-    nav("Horaires d’accès")
+    nav("Contrôle parental")
     g.wait_for_timeout(500)
     g.wait_for_timeout(400)
     clic("tz")
@@ -1241,6 +1255,110 @@ with sync_playwright() as p:
     ok()
     fin()
     print(sec("maison", "horaire_"))
+    print("== nouveautés 1.1")
+    nav("Carte du réseau")
+    g.wait_for_timeout(1500)
+    assert g.locator(".puce").count() >= 1 and not g.evaluate("window.X")
+    print(g.inner_text(".tuiles").replace("\n", " "), "|", g.inner_text(".branches").replace("\n", " "))
+    nav("Appareils")
+    clic("n02:00:00:00:00:03")
+    I.nth(0).fill("Télé du <salon>")
+    Se.nth(0).select_option("tele")
+    ok()
+    fin()
+    assert {"name": "Télé du salon", "genre": "tele"}.items() <= sec("maison", "app_")[0].items(), sec("maison", "app_")
+    g.wait_for_timeout(800)
+    assert "Télé du salon" in g.inner_text("#vue tbody")
+    nav("Blocage des pubs")
+    g.wait_for_timeout(700)
+    dns = lambda: [z for z in CFG["dhcp"].values() if z[".type"] == "dnsmasq"][0]
+
+    def poser(v):
+        dns()["server"] = v
+        nav("Trafic")
+        nav("Blocage des pubs")
+        g.wait_for_timeout(900)
+
+    poser(["/bureau.lan/10.0.0.1"])
+    clic("fstd")
+    fin()
+    assert dns()["server"] == ["/bureau.lan/10.0.0.1", "94.140.14.14", "94.140.15.15"] and dns()["noresolv"] == "1", dns()
+    st["filtre"] = 1
+    clic("tf")
+    g.wait_for_timeout(600)
+    assert "Ça marche" in toast(), toast()
+    st["filtre"] = 0
+    clic("tf")
+    g.wait_for_timeout(600)
+    assert "Pas de blocage" in toast(), toast()
+    clic("df")
+    fin()
+    assert CFG["firewall"]["dns_force"]["src_dport"] == "53"
+    g.wait_for_timeout(800)
+    clic("df")
+    fin()
+    assert "dns_force" not in CFG["firewall"]
+    g.wait_for_timeout(800)
+    clic("foff")
+    fin()
+    assert dns()["server"] == ["/bureau.lan/10.0.0.1"] and "noresolv" not in dns(), dns()
+    poser(["1.1.1.1"])
+    clic("ffam")
+    assert "1.1.1.1" in g.inner_text("dialog")
+    g.click("dialog .sec")
+    dns().pop("server")
+    st["puce"] = "BCM43602"
+    nav("Wi-Fi invités")
+    g.wait_for_timeout(4500)
+    clic("nvi")
+    I.nth(0).fill('Chez "nous"')
+    I.nth(1).fill("cle;secrete,1")
+    ok()
+    g.wait_for_timeout(4500)
+    wi = [z for z in CFG["wireless"].values() if z.get("network") == "invites"][0]
+    assert wi["encryption"] == "psk2" and wi["isolate"] == "1" and wi["key"] == "cle;secrete,1", wi
+    assert CFG["firewall"]["zone_invites"]["input"] == "REJECT" and CFG["firewall"]["net_invites"]["dest"] == "wan"
+    assert "cle;secrete,1" in g.inner_text("dialog")
+    g.screenshot(path="qr_invites.png")
+    from PIL import Image as Im
+    import numpy as np, cv2
+
+    lu = cv2.QRCodeDetector().detectAndDecode(np.array(Im.open("qr_invites.png").convert("RGB")))[0]
+    assert lu == r'WIFI:T:WPA;S:Chez \"nous\";P:cle\;secrete\,1;;', lu
+    g.click("dialog .b")
+    nav("Wi-Fi")
+    g.wait_for_timeout(4500)
+    g.locator('[data-k^="aj"]').first.click()
+    g.wait_for_timeout(200)
+    assert Se.nth(0).locator("option").all_inner_texts() == ["WPA2 seulement", "Aucune (réseau ouvert)"]
+    g.click("dialog .sec")
+    st["puce"] = "MT7915E"
+    g.wait_for_timeout(4500)
+    g.locator('[data-k^="aj"]').first.click()
+    g.wait_for_timeout(200)
+    # EN: every other chip keeps WPA3, and it stays the default. FR : toutes les autres puces gardent WPA3, par défaut.
+    assert Se.nth(0).input_value() == "sae-mixed" and Se.nth(0).locator("option").count() == 4
+    g.click("dialog .sec")
+    nav("Wi-Fi invités")
+    g.wait_for_timeout(4500)
+    clic("q" + wi[".name"])
+    g.wait_for_timeout(300)
+    assert "cle;secrete,1" in g.inner_text("dialog")
+    g.click("dialog .b")
+    clic("sinvites")
+    ok()
+    fin()
+    assert not [k for c in ("network", "firewall", "wireless", "dhcp") for k, z in CFG[c].items() if "invites" in k or z.get("network") == "invites"]
+    nav("Diagnostic")
+    g.click("#vue .w .b")
+    g.wait_for_timeout(1500)
+    assert "Tout fonctionne" in g.inner_text(".verdict"), g.inner_text(".etapes")
+    st["panne"] = 1
+    g.click("#vue .w .b")
+    g.wait_for_timeout(1500)
+    assert "chez lui" in g.inner_text(".verdict"), g.inner_text(".etapes")
+    st["panne"] = 0
+    print("nouveautés : tout est bon")
     print("== règles")
     nav("Règles de pare-feu")
     clic("nr")
@@ -1397,7 +1515,7 @@ with sync_playwright() as p:
         "VPN",
         "Diagnostic",
         "Appareils",
-        "Horaires d’accès",
+        "Contrôle parental",
         "Page de blocage",
         "Terminal SSH",
         "Réglages",

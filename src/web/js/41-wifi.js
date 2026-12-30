@@ -17,6 +17,15 @@ const CH = [
   nomCh = (e) =>
     ({ none: "Aucune", "psk2+ccmp": "WPA2" })[e] ||
     (CH.find((c) => c[0] === e) || [, e || "Aucune"])[1].replace(/ \(.*| seulement/, "");
+// EN: One version for every router: WPA3 is offered wherever the chip supports it. Broadcom chips (brcmfmac driver, e.g. Netgear R8000) cannot broadcast it, so only they get WPA2. Tested per radio, on the chip name first, then on the model when the name is unknown.
+// FR : Une seule version pour tous les routeurs : WPA3 est proposé partout où la puce le permet. Les puces Broadcom (pilote brcmfmac, ex. Netgear R8000) ne savent pas le diffuser : elles seules ont WPA2. Test radio par radio, sur le nom de la puce, puis sur le modèle si ce nom est inconnu.
+const estBrcm = (i) => {
+    const n = ((i && i.hardware) || {}).name || "",
+      b = S.b || {};
+    return /bcm|broadcom/i.test(n) || (/^$|generic|unknown/i.test(n) && /bcm/i.test((b.model || "") + " " + ((b.release || {}).target || "")));
+  },
+  sansWpa3 = (radio) => estBrcm((S.radios.find((z) => z[0] === radio) || [])[1]),
+  sansWpa3Phy = (phy) => (S ? S.radios : []).some(([, i]) => i.phy === phy && estBrcm(i));
 const radios = () => (wl || []).filter((z) => z[".type"] === "wifi-device"),
   nomRadio = (r) =>
     ({ "2g": "2,4 GHz", "5g": "5 GHz", "6g": "6 GHz", "60g": "60 GHz" })[r.band] || r[".name"],
@@ -209,7 +218,14 @@ function editerWifi(x, radio) {
     x,
     champs: [
       { k: "ssid", t: "Nom du réseau", req: 1, v: ssidOk },
-      { k: "encryption", t: "Sécurité", g: "choix", o: CH, d: "sae-mixed" },
+      {
+        k: "encryption",
+        t: "Sécurité",
+        g: "choix",
+        o: sansWpa3(radio) ? CH.filter((c) => !/^sae/.test(c[0])) : CH,
+        d: sansWpa3(radio) ? "psk2" : "sae-mixed",
+        a: sansWpa3(radio) ? "Le Wi-Fi de ce routeur (Broadcom) ne prend pas en charge WPA3." : "",
+      },
       { k: "key", t: "Mot de passe", g: "mdp", req: 1, si: (v) => v.encryption !== "none", v: cleOk },
       ...(sta
         ? []
@@ -370,7 +386,7 @@ function rejoindre(r, z) {
   const n = r[".name"],
     ferme = (z.encryption || {}).enabled,
     wpa = (z.encryption || {}).wpa || [],
-    enc = !ferme ? "none" : wpa.includes(3) ? (wpa.includes(2) ? "sae-mixed" : "sae") : "psk2",
+    enc = !ferme ? "none" : wpa.includes(3) && !(wpa.includes(2) && sansWpa3(n)) ? (wpa.includes(2) ? "sae-mixed" : "sae") : "psk2",
     avant = wl.filter((q) => q[".type"] === "wifi-iface" && q.mode === "sta" && q.disabled !== "1");
   formulaire({
     titre: "Rejoindre « " + z.ssid + " »",

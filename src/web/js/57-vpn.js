@@ -638,7 +638,7 @@ const modif = (i) =>
             "Modifier",
           )
         : "";
-const champ = (t, e, a) => h("label", {}, t, e, a && h("span", "doux", a));
+const champ = (t, e, a) => h("label", {}, aide(t) ? h("span", "", t, aide(t)) : t, e, a && h("span", "doux", a));
 async function reglerIf(i) {
   const n = i.interface,
     c = ((await lireN([["uci", "get", { config: "network", section: n }]]))[0] || {}).values;

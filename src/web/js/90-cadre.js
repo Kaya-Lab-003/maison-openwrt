@@ -8,46 +8,95 @@
  * SPDX-License-Identifier: MIT
  * Copyright (c) 2026 Adnen Yakoubi (Kaya Lab)
  */
+// EN: Everyday screens, always visible in the menu, in this order. Every other screen goes under Advanced settings.
+// FR : Écrans du quotidien, toujours visibles dans le menu, dans cet ordre. Tous les autres vont sous Réglages avancés.
+const QUOTIDIEN = ["carte", "appareils", "wifi", "invites", "horaires", "filtre", "vpn", "trafic", "diag"],
+  ICONE = Object.fromEntries(QUOTIDIEN.map((k) => [k, k])),
+  INTRO = {
+    carte: "Ton réseau en direct : la source, le routeur et chaque appareil.",
+    appareils: "Tout ce qui est sur ton réseau. Clique sur un nom pour voir les détails.",
+    wifi: "Tes réseaux Wi-Fi, leurs mots de passe et leurs canaux.",
+    invites: "Internet pour tes visiteurs, sans accès à tes appareils.",
+    horaires: "Mets Internet en pause, ou coupe-le à heures fixes.",
+    filtre: "Un seul réglage pour toute la maison, télés et téléphones compris.",
+    vpn: "Retrouve ta maison de n’importe où, par un tunnel chiffré.",
+    trafic: "Qui parle à qui en ce moment, et combien de données passent.",
+    diag: "Trouve d’où vient une panne, puis va plus loin avec les outils réseau.",
+    etat: "La santé du routeur : mémoire, stockage, débit et prises.",
+    interfaces: "Les réseaux du routeur et leurs adresses.",
+    vlan: "Sépare tes prises en réseaux distincts.",
+    routes: "Les chemins que prend le trafic.",
+    dns: "Les adresses données aux appareils et la traduction des noms.",
+    regles: "Ce qui a le droit de passer, et dans quel sens.",
+    redir: "Rends un appareil de la maison joignable depuis Internet.",
+    zones: "Des groupes de réseaux qui partagent les mêmes règles.",
+    nat: "Change l’adresse de sortie d’un trafic précis.",
+    groupes: "Une liste d’adresses réutilisable dans tes règles.",
+    blocage: "Le message affiché quand Internet est coupé.",
+    terminal: "Ouvre une session SSH sans quitter la page.",
+    reglages: "Nom, mot de passe, sauvegarde, redémarrage et mise à jour.",
+  },
+  ouverts = (() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem("maison-menu") || "[]"));
+    } catch (e) {
+      return new Set();
+    }
+  })();
+// EN: Two-level menu. Open groups are remembered in this browser; the group of the current screen is always open.
+// FR : Menu à deux niveaux. Les groupes ouverts sont retenus dans ce navigateur ; celui de l’écran affiché reste ouvert.
 function menu() {
-  const g = {},
-    q = cherche.toLowerCase(),
-    ok = (t) => (t + " " + _(t)).toLowerCase().includes(q),
-    b = (k, n) =>
-      h("button", { type: "button", "aria-current": k === page ? "page" : null, on: () => aller(k) }, n);
-  for (const [k, v] of Object.entries(V)) if (ok(v[1])) (g[v[0]] = g[v[0]] || []).push([k, v[1]]);
-  let z = $("nq");
-  if (!z) {
-    z = h("input", {
-      type: "search",
-      id: "nq",
-      placeholder: "Chercher un écran",
-      "aria-label": "Chercher un écran",
-    });
-    z.oninput = () => {
-      cherche = z.value.trim();
-      menu();
-    };
-    $("nav").replaceChildren(z, h("div", { id: "nl" }));
-  }
-  if (!cherche) z.value = "";
-  const ouvert = !!document.querySelector("#nl details[open]") && !q;
-  $("nl").replaceChildren(
-    ...Object.entries(g).flatMap(([t, l]) => [h("h2", "", t), ...l.map(([k, n]) => b(k, n))]),
-    ...((L) =>
+  const b = (k, n) =>
+      h(
+        "button",
+        { type: "button", "aria-current": k === page ? "page" : null, on: () => aller(k) },
+        ICONE[k] ? ico(ICONE[k]) : null,
+        n,
+      ),
+    g = {};
+  for (const [k, v] of Object.entries(V)) if (!ICONE[k]) (g[v[0]] = g[v[0]] || []).push(k);
+  const groupe = ([t, l]) => {
+    const on = ouverts.has(t) || l.includes(page);
+    return [
+      h(
+        "button",
+        {
+          class: "grp",
+          type: "button",
+          "aria-expanded": String(on),
+          on: () => {
+            if (l.includes(page)) return;
+            ouverts[on ? "delete" : "add"](t);
+            try {
+              localStorage.setItem("maison-menu", JSON.stringify([...ouverts]));
+            } catch (e) {}
+            menu();
+          },
+        },
+        t,
+      ),
+      ...(on ? l.map((k) => b(k, V[k][1])) : []),
+    ];
+  };
+  const ouvert = !!document.querySelector("#nl details[open]"),
+    L = luciMenu || [];
+  $("nav").replaceChildren(
+    h(
+      "div",
+      { id: "nl" },
+      h("h2", "", "Au quotidien"),
+      QUOTIDIEN.map((k) => b(k, V[k][1])),
+      h("h2", "", "Réglages avancés"),
+      Object.entries(g).flatMap(groupe),
       L.length
-        ? [
-            h(
-              "details",
-              { open: !!q || ouvert || page.startsWith("luci/") },
-              h("summary", "", "LuCI avancé"),
-              h("p", { class: "note" }, "Les menus d’origine d’OpenWrt."),
-              ...L.flatMap(([t, l]) => [h("h2", "", t), ...l.map(([p, n]) => b("luci/" + p, n))]),
-            ),
-          ]
-        : [])(
-      (luciMenu || [])
-        .map(([t, l]) => [t, l.filter(([p, n]) => ok(n + " " + p))])
-        .filter(([, l]) => l.length),
+        ? h(
+            "details",
+            { open: ouvert || page.startsWith("luci/") },
+            h("summary", "", "LuCI avancé"),
+            h("p", { class: "note" }, "Les menus d’origine d’OpenWrt."),
+            ...L.flatMap(([t, l]) => [h("h2", "", t), ...l.map(([p, n]) => b("luci/" + p, n))]),
+          )
+        : null,
     ),
   );
 }
@@ -71,9 +120,10 @@ function dessiner() {
     sc = document.querySelector("#vue .tab"),
     x = sc ? sc.scrollLeft : 0;
   $("h").textContent = _(v[1]);
+  $("intro").textContent = _(INTRO[page] || "");
   $("q").hidden = !v[3];
   $("actions").replaceChildren(...[v[4] && v[4]()].filter(Boolean));
-  $("vue").replaceChildren(...[v[2](S)].flat());
+  $("vue").replaceChildren(...[v[2](S)].flat().filter((z) => z != null));
   const n = document.querySelector("#vue .tab");
   if (n) n.scrollLeft = x;
   if (f) {
@@ -96,15 +146,16 @@ function sortir(m) {
   C = {};
   X = {};
   luciMenu = null;
-  rendu = cherche = "";
+  rendu = "";
   prev = {};
   hist = [];
   tct = 0;
-  page = "etat";
+  page = "carte";
   try {
     sessionStorage.removeItem("maison-sid");
   } catch (e) {}
   if ($("dlg").open) $("dlg").close();
+  if ($("pal").open) $("pal").close();
   $("app").hidden = true;
   $("entree").hidden = false;
   $("msg").textContent = _(m || "");
@@ -129,6 +180,8 @@ async function boucle() {
       $("frais").textContent = _(
         demo ? "Démo, données fictives" : "À jour à " + new Date().toLocaleTimeString(LOC()),
       );
+      $("net").textContent = _(s.net ? "Internet connecté" : "Pas d’Internet");
+      $("net").className = "pastille" + (s.net ? "" : " mal");
       $("role").textContent = _(admin ? "Administrateur" : "Lecture seule");
       $("role").className = "role" + (admin ? " adm" : "");
       $("entree").hidden = true;
@@ -241,14 +294,15 @@ function faux() {
     ].map((z, i) => ({ ".name": "cfg0" + i, ".index": i, ...z })),
     R = [
       { ".name": "radio0", ".type": "wifi-device", band: "2g" },
-      { ".name": "radio1", ".type": "wifi-device", band: "5g", disabled: "1" },
+      { ".name": "radio1", ".type": "wifi-device", band: "5g" },
       {
         ".name": "default_radio1",
         ".type": "wifi-iface",
         device: "radio1",
         mode: "ap",
-        ssid: "OpenWrt",
-        encryption: "none",
+        ssid: "Maison",
+        network: "lan",
+        encryption: "sae-mixed",
       },
     ],
     C = {
@@ -299,7 +353,10 @@ function faux() {
           ipaddr: "192.168.10.1",
         },
       ],
-      dhcp: [{ ".name": "lan", ".type": "dhcp", start: "100", limit: "150", leasetime: "12h" }],
+      dhcp: [
+        { ".name": "cfgdns", ".type": "dnsmasq", domain: "lan" },
+        { ".name": "lan", ".type": "dhcp", start: "100", limit: "150", leasetime: "12h" },
+      ],
       system: [
         {
           ".name": "sys",
@@ -547,6 +604,11 @@ function faux() {
             ["PC-bureau", 160, 1],
             ["Imprimante-3D", 121, 2],
             ["Tablette", 134, 3],
+            ["Telephone-Lea", 141, 4],
+            ["Portable-Marc", 142, 5],
+            ["Tele-salon", 150, 6],
+            ["NAS", 20, 7],
+            ["Camera-entree", 151, 8],
           ].map((z) => ({ hostname: z[0], ipaddr: "192.168.1." + z[1], macaddr: "02:00:00:00:00:0" + z[2] })),
         });
       case "iwinfo.info":
@@ -558,7 +620,7 @@ function faux() {
           },
         );
       case "iwinfo.assoclist":
-        return A({ results: d === "phy1-ap0" ? [{ mac: "02:00:00:00:00:03", signal: -58 }] : [] });
+        return A({ results: d === "phy1-ap0" ? [3, 4, 5].map((q) => ({ mac: "02:00:00:00:00:0" + q, signal: -50 - 4 * q })) : [] });
       case "luci.getConntrackList":
         return A({
           result: [
@@ -567,6 +629,10 @@ function faux() {
             [121, "203.0.113.55", 8883, 2e6],
             [134, "198.51.100.80", 443, 21e6],
             [134, "192.168.1.1", 53, 4000],
+            [141, "198.51.100.23", 443, 7e6],
+            [142, "203.0.113.77", 443, 12e6],
+            [150, "203.0.113.90", 443, 36e6],
+            [20, "203.0.113.12", 443, 3e6],
           ].map((z) => ({
             src: "192.168.1." + z[0],
             dst: z[1],
@@ -588,4 +654,7 @@ function faux() {
     return { code: 3 };
   };
 }
-if (sid) boucle();
+// EN: No router on GitHub Pages: the demo opens by itself.
+// FR : Pas de routeur sur GitHub Pages : la démo s’ouvre seule.
+if (/\.github\.io$/.test(location.hostname)) $("demo").click();
+else if (sid) boucle();

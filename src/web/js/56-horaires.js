@@ -56,12 +56,12 @@ function coupeMaintenant(x, c) {
     ? d.includes(c.j) && c.m >= a && c.m < b
     : (d.includes(c.j) && c.m >= a) || (d.includes(hier) && c.m < b);
 }
-function editerHoraire(x) {
+function editerHoraire(x, m) {
   const r = x || {},
-    D = S.l.map((z) => [mac(z.macaddr), (z.hostname || "Sans nom") + " (" + z.ipaddr + ")"]);
+    D = S.l.map((z) => [mac(z.macaddr), ((fiche(z.macaddr) || {}).name || z.hostname || "Sans nom") + " (" + z.ipaddr + ")"]);
   if (x && !D.some((z) => z[0] === mac(x.mac))) D.push([mac(x.mac), x.name || x.mac]);
   if (!D.length) return dire("Aucun appareil connecté pour l’instant.");
-  const ap = choix(D, mac(r.mac)),
+  const ap = choix(D, mac(r.mac || m)),
     a = h("input", { type: "time", value: r.start || "20:30", required: true }),
     b = h("input", { type: "time", value: r.stop || "07:00", required: true }),
     d0 = x ? liste(r.days) : ["1", "2", "3", "4", "5", "6", "7"],
@@ -71,7 +71,7 @@ function editerHoraire(x) {
   const go = () => {
     const l = S.l.find((z) => mac(z.macaddr) === ap.value),
       v = {
-        name: propre((l && l.hostname) || r.name || ap.value.replace(/:/g, "-")),
+        name: propre((l && ((fiche(l.macaddr) || {}).name || l.hostname)) || r.name || ap.value.replace(/:/g, "-")),
         mac: ap.value,
         start: a.value.slice(0, 5),
         stop: b.value.slice(0, 5),

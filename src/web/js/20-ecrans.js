@@ -13,7 +13,7 @@ const W = (t, c, ...k) => h("section", "w " + c, h("h2", "", t), h("div", "", ..
     h(
       "dl",
       {},
-      p.filter(Boolean).flatMap(([a, b]) => [h("dt", "", a), h("dd", "num", b)]),
+      p.filter(Boolean).flatMap(([a, b]) => [h("dt", "", a, aide(a)), h("dd", "num", b)]),
     );
 function T(cols, lignes, vide) {
   const q = $("q").value.trim().toLowerCase();
@@ -30,7 +30,7 @@ function T(cols, lignes, vide) {
         h(
           "tr",
           {},
-          cols.map((c) => h("th", { scope: "col" }, c)),
+          cols.map((c) => h("th", { scope: "col" }, c, aide(c))),
         ),
       ),
       h(
@@ -80,6 +80,9 @@ function conseils(s) {
       "Wi-Fi sans mot de passe",
       "« " + z.ssid + " » est ouvert à tous. Ajoute un mot de passe dans la page Wi-Fi.",
     ),
+  );
+  ap.filter((z) => z.encryption && (z.encryption.wpa || []).includes(3) && sansWpa3Phy(z.phy)).forEach((z) =>
+    A("WPA3 non pris en charge", "« " + z.ssid + " » risque de refuser les connexions. Choisis « WPA2 seulement » dans Wi-Fi."),
   );
   if (!ap.length && s.radios.length) A("Aucun Wi-Fi diffusé", "Ajoute un réseau dans la page Wi-Fi.");
   if (v && v < 25.12)
@@ -153,7 +156,7 @@ function graphe() {
   s.setAttribute("viewBox", `0 0 ${L} ${H}`);
   s.setAttribute("preserveAspectRatio", "none");
   s.setAttribute("role", "img");
-  s.setAttribute("aria-label", "Débit Internet des 5 dernières minutes");
+  s.setAttribute("aria-label", _("Débit Internet des 5 dernières minutes"));
   [0, 0.5, 1].forEach((z) =>
     E("line", {
       x1: g,
@@ -257,7 +260,7 @@ const prises = (s) =>
   );
 const V = {
   etat: [
-    "Tableau de bord",
+    "Système",
     "État",
     (s) => {
       const me = s.i.memory || {},
@@ -346,7 +349,7 @@ const V = {
     },
   ],
   trafic: [
-    "Tableau de bord",
+    "Au quotidien",
     "Trafic",
     () =>
       h(
@@ -430,7 +433,7 @@ const V = {
     0,
     ["network"],
   ],
-  wifi: ["Réseau", "Wi-Fi", vueWifi, 1],
+  wifi: ["Au quotidien", "Wi-Fi", vueWifi, 1],
   vlan: [
     "Réseau",
     "VLAN et prises",
@@ -589,7 +592,7 @@ const V = {
     "Politiques",
     "Redirections de ports",
     () => {
-      const R = (fw || []).filter((z) => z[".type"] === "redirect" && (z.target || "DNAT") === "DNAT");
+      const R = (fw || []).filter((z) => z[".type"] === "redirect" && z[".name"] !== "dns_force" && (z.target || "DNAT") === "DNAT");
       return [
         T(
           ["Nom", "Service", "Port externe", "Vers l’appareil", "Port interne", "Active", ""],
@@ -647,56 +650,59 @@ const V = {
     () => bt("Nouveau groupe", "ng", () => editerGroupe(), 1),
   ],
   vpn: [
-    "Politiques",
+    "Au quotidien",
     "VPN",
     vueVpn,
     0,
     () => vp && vp.net.some((z) => z[".name"] === "vpn") && bt("Ajouter un appareil", "na", ajouterPair, 1),
   ],
   appareils: [
+    "Au quotidien",
     "Appareils",
-    "Appareils",
-    (s) => {
-      const sf = {};
-      s.w.filter((w) => w.mode === "Master").forEach((w) => w.sta.forEach((y) => (sf[mac(y.mac)] = [w, y])));
-      const v = {};
-      classer("src").forEach((x) => (v[x.k] = x));
-      return [
-        T(
-          ["Nom", "Adresse", "Connexion", "Connexions ouvertes", "Accès Internet", ""],
-          [...s.l]
-            .sort((a, b) => ipn(a.ipaddr) - ipn(b.ipaddr))
-            .map((x) => {
-              const w = sf[mac(x.macaddr)],
-                b = bloc(x.macaddr),
-                nom = x.hostname || "Appareil sans nom";
-              return tr(
-                "",
-                h("td", {}, nom, h("span", "sous", x.macaddr)),
-                mono(x.ipaddr),
-                w ? "Wi-Fi " + bande(w[0].frequency) + ", " + qual(w[1].signal) : "Câble ou absent",
-                mono(v[x.ipaddr] ? v[x.ipaddr].n : "—"),
-                h(
+    (s) => [
+      T(
+        ["Nom", "Adresse", "Connexion", "Connexions ouvertes", "Accès Internet", ""],
+        parc(s).map((d) => {
+          const b = d.macaddr && bloc(d.macaddr);
+          return tr(
+            "",
+            h(
+              "td",
+              {},
+              h(
+                "button",
+                { class: "l avecico", type: "button", "data-k": "o" + (d.macaddr || d.ipaddr), on: () => voirAppareil(d) },
+                ico(d.genre),
+                d.nom,
+              ),
+              d.macaddr ? h("span", "sous", d.macaddr) : null,
+            ),
+            mono(d.ipaddr || "—"),
+            d.lien + (d.w ? ", " + qual(d.w[1].signal) : ""),
+            mono(d.trafic ? d.trafic.n : "—"),
+            d.macaddr
+              ? h(
                   "td",
                   "mono",
-                  inter("a" + x.macaddr, !b, "Accès Internet de " + nom, () => couper(x, nom, !!b)),
+                  inter("a" + d.macaddr, !b, "Accès Internet de " + d.nom, () => couper(d, d.nom, !!b)),
                   " ",
                   b ? "Coupé" : "Autorisé",
-                ),
-                h(
-                  "td",
-                  "mono",
-                  bt(bail(x.macaddr) ? "Adresse fixe" : "Fixer l’adresse", "f" + x.macaddr, () =>
-                    fixerAdresse(x),
-                  ),
-                ),
-              );
-            }),
-          "Aucun appareil n’a reçu d’adresse.",
-        ),
-        h("p", "doux", "Un appareil éteint depuis peu peut encore apparaître."),
-      ];
-    },
+                )
+              : "—",
+            h(
+              "td",
+              "mono",
+              d.macaddr ? bt("Renommer", "n" + d.macaddr, () => renommer(d)) : null,
+              d.macaddr && d.ipaddr
+                ? bt(bail(d.macaddr) ? "Adresse fixe" : "Fixer l’adresse", "f" + d.macaddr, () => fixerAdresse(d))
+                : null,
+            ),
+          );
+        }),
+        "Aucun appareil n’a reçu d’adresse.",
+      ),
+      h("p", "doux", "Un appareil éteint depuis peu peut encore apparaître."),
+    ],
     1,
   ],
   horaires: [
@@ -772,7 +778,7 @@ const V = {
     () => bt("Nouvel horaire", "nh", () => editerHoraire(), 1),
   ],
   blocage: [
-    "Appareils",
+    "Politiques",
     "Page de blocage",
     () => {
       if (!ma) return h("p", "doux", "Chargement…");

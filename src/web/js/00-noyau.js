@@ -53,7 +53,7 @@ let sid = "",
   demo = null,
   admin = false,
   timer,
-  page = "etat",
+  page = "carte",
   S = null,
   prev = {},
   hist = [],
@@ -74,8 +74,7 @@ let sid = "",
   luciMenu = null,
   C = {},
   X = {},
-  rendu = "",
-  cherche = "";
+  rendu = "";
 try {
   sid = sessionStorage.getItem("maison-sid") || "";
 } catch (e) {}

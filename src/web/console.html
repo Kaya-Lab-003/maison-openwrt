@@ -31,7 +31,9 @@
     <div id="app" hidden>
       <header class="haut">
         <button class="b sec" id="burger" type="button" aria-expanded="false">Menu</button
-        ><span class="titre" id="nom"></span><span id="frais"></span><span class="role" id="role"></span
+        ><span class="titre" id="nom"></span
+        ><button class="cherche" id="br" type="button">Rechercher <kbd>Ctrl K</kbd></button
+        ><span class="pastille" id="net"></span><span id="frais"></span><span class="role" id="role"></span
         ><button class="l" id="bt" type="button">Thème</button
         ><button class="l lg" type="button" lang="en">English</button><a href="/cgi-bin/luci/">LuCI</a
         ><button class="l" id="out" type="button">Quitter</button>
@@ -42,6 +44,7 @@
           <h1 id="h"></h1>
           <input type="search" id="q" placeholder="Filtrer" aria-label="Filtrer la liste" />
           <div id="actions"></div>
+          <p id="intro" class="doux"></p>
         </div>
         <div id="vue"></div>
         <section id="terms" aria-label="Terminaux ouverts" hidden>
@@ -51,6 +54,7 @@
       </main>
     </div>
     <dialog id="dlg" aria-labelledby="dt"></dialog>
+    <dialog id="pal" aria-label="Rechercher"></dialog>
     <div id="toast" role="status" hidden></div>
     <script>
       /*@JS@*/
