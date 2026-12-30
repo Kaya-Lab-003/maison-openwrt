@@ -2,9 +2,11 @@
 
 **Une console web claire et conviviale pour les routeurs OpenWrt.** Créée par **Adnen Yakoubi**, **Kaya Lab**.
 
-[English](README.md) · [Installer](#installer) · [VPN](#rejoindre-la-maison-en-vpn) · [Page de démo](dist/demo.html) (télécharge, ouvre, puis « Voir la démo ») · [Architecture](docs/architecture.md)
+[English](README.md) · [Installer](#installer) · [VPN](#rejoindre-la-maison-en-vpn) · [Démo en ligne](https://kaya-lab-003.github.io/maison-openwrt/) · [Architecture](docs/architecture.md)
 
-![Carte du réseau](docs/images/map-fr.png)
+**[Essayer la démo en ligne](https://kaya-lab-003.github.io/maison-openwrt/)** : pas besoin de routeur. Elle tourne dans ton navigateur avec des données inventées, tu peux donc cliquer partout sans risque.
+
+[![Carte du réseau](docs/images/map-fr.png)](https://kaya-lab-003.github.io/maison-openwrt/)
 
 Maison met les tâches courantes à un clic : voir ce qui se passe, couper un appareil, ouvrir un port, séparer ton réseau, rejoindre la maison en VPN depuis ton téléphone. Elle est organisée comme la console d'un pare-feu d'entreprise, mais avec des mots simples, en français et en anglais.
 

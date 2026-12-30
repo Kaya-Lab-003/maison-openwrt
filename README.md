@@ -2,9 +2,11 @@
 
 **A clear, friendly web console for OpenWrt routers.** Created by **Adnen Yakoubi**, **Kaya Lab**.
 
-[Français](README.fr.md) · [Install](#install) · [VPN](#join-your-home-network-by-vpn) · [Demo page](dist/demo.html) (download, open, then "See the demo") · [Architecture](docs/architecture.md)
+[Français](README.fr.md) · [Install](#install) · [VPN](#join-your-home-network-by-vpn) · [Live demo](https://kaya-lab-003.github.io/maison-openwrt/) · [Architecture](docs/architecture.md)
 
-![Network map](docs/images/map-en.png)
+**[Try the live demo](https://kaya-lab-003.github.io/maison-openwrt/)**: no router needed. It runs in your browser with made-up data, so you can click everything safely.
+
+[![Network map](docs/images/map-en.png)](https://kaya-lab-003.github.io/maison-openwrt/)
 
 Maison ("home" in French) puts everyday router tasks one click away: see what is happening, cut a device off, open a port, split your network, join your home VPN from a phone. It is organised like an enterprise firewall console, but written in plain words, in English and French.
 
