@@ -27,14 +27,15 @@
       "file": {
         "/usr/bin/apk search *": [ "exec" ],
         "/bin/opkg list *": [ "exec" ],
-        "/usr/libexec/maison/terminal": [ "exec" ]
+        "/usr/libexec/maison/terminal": [ "exec" ],
+        "/usr/libexec/maison/maj": [ "exec" ]
       }
     }
   },
   "maison-admin": {
     "description": "Console Maison, sessions SSH",
     "read": {
-      "uci": [ "maison_ssh" ]
+      "uci": [ "maison_ssh", "network", "wireless", "dhcp", "dropbear" ]
     }
   }
 }

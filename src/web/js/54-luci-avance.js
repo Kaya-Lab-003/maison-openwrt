@@ -108,6 +108,7 @@ function vueLuci(p) {
   f.onload = () => {
     try {
       const d = f.contentDocument,
+        sombre = RACINE.hasAttribute("data-sombre"),
         c = getComputedStyle(document.documentElement),
         st = d.createElement("style");
       st.textContent =
@@ -117,6 +118,7 @@ function vueLuci(p) {
         c.getPropertyValue("--barre") +
         "!important}header:not(:has(#indicators>*)){display:none!important}#maincontent{width:auto!important;max-width:none!important;padding:1rem!important}body{padding-top:0!important}";
       d.head.append(st);
+      d.documentElement.setAttribute("data-darkmode", String(sombre));
     } catch (e) {}
   };
   return f;

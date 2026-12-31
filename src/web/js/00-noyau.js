@@ -43,9 +43,29 @@ function _(t) {
   VUS.set(t, R);
   return R;
 }
+// EN: Theme and brightness (automatic, light, dark) are kept in this browser. The Night theme is always dark.
+// FR : Thème et luminosité (automatique, clair, sombre) sont gardés dans ce navigateur. Le thème Nuit est toujours sombre.
+const RACINE = document.documentElement,
+  nuitAppareil = matchMedia("(prefers-color-scheme: dark)"),
+  garder = (k, v) => {
+    try {
+      localStorage.setItem(k, v);
+    } catch (e) {}
+  };
+let lumiere = "auto";
+RACINE.dataset.theme = "petrole";
 try {
-  document.documentElement.dataset.theme = localStorage.getItem("maison-theme") || "petrole";
+  RACINE.dataset.theme = localStorage.getItem("maison-theme") || "petrole";
+  lumiere = localStorage.getItem("maison-lumiere") || "auto";
 } catch (e) {}
+function ambiance() {
+  RACINE.toggleAttribute(
+    "data-sombre",
+    RACINE.dataset.theme === "nuit" || lumiere === "sombre" || (lumiere === "auto" && nuitAppareil.matches),
+  );
+}
+ambiance();
+nuitAppareil.onchange = ambiance;
 const $ = (i) => document.getElementById(i),
   NUL = "0".repeat(32),
   NS = "http://www.w3.org/2000/svg";
@@ -74,6 +94,7 @@ let sid = "",
   luciMenu = null,
   C = {},
   X = {},
+  E = {},
   rendu = "";
 try {
   sid = sessionStorage.getItem("maison-sid") || "";
@@ -96,7 +117,12 @@ const h = (t, a, ...k) => {
   );
   return e;
 };
-const LOC = () => (langue === "fr" ? "fr-CA" : "en-CA");
+// EN: Numbers, dates and times follow the region of the browser (en-US, en-GB…) when it speaks the chosen language.
+// FR : Nombres, dates et heures suivent la région du navigateur (fr-FR, fr-CA…) quand il parle la langue choisie.
+const REGION =
+    (navigator.languages || [navigator.language || ""]).find((l) => l.toLowerCase().startsWith(langue + "-")) ||
+    (langue === "fr" ? "fr-CA" : "en-CA"),
+  LOC = () => REGION;
 const nb = (n, d = 0) => n.toLocaleString(LOC(), { maximumFractionDigits: d });
 const oct = (n) => {
   const u = langue === "fr" ? ["o", "Ko", "Mo", "Go", "To"] : ["B", "KB", "MB", "GB", "TB"];

@@ -97,7 +97,7 @@ function fermerTerm(t) {
   montrerTerm(TERMS[Math.max(0, i - 1)]);
 }
 function vueTerm() {
-  if (!X.term) return h("p", "doux", "Chargement…");
+  if (!X.term) return h("p", "doux", raison("page-terminal"));
   if (!X.term.ttyd)
     return h(
       "div",

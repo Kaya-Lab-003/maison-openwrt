@@ -108,7 +108,7 @@ function nouvelInvite() {
 }
 function vueInvites(s) {
   if (!admin) return racine();
-  if (!C.network || !wl) return h("p", "doux", "Chargement…");
+  if (!C.network || E.network || !wl) return h("p", "doux", raison("network"));
   const N = de("network", "interface").filter((z) => creeIci(z[".name"]));
   return [
     T(

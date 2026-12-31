@@ -9,7 +9,8 @@
  * Copyright (c) 2026 Adnen Yakoubi (Kaya Lab)
  */
 async function chargerPage() {
-  const p = page;
+  const p = page,
+    k = "page-" + p;
   try {
     if (p === "ssh") X.ssh = await lireF("/etc/dropbear/authorized_keys");
     if (p === "taches") {
@@ -32,12 +33,21 @@ async function chargerPage() {
     }
     if (p === "voyants") X.led = (await lireN([["luci", "getLEDs"]]))[0] || {};
     if (p === "logiciels" && !X.pk) await chargerPk();
+    E[k] = 0;
   } catch (e) {
+    E[k] = e.code || 9;
     dire(e.message);
   }
   if (page === p && S) dessiner();
 }
 function vueSsh() {
+  // EN: Some builds have no Dropbear (removed, or replaced by OpenSSH). FR : Certaines images n’ont pas Dropbear (retiré, ou remplacé par OpenSSH).
+  if (E.dropbear === 4)
+    return h(
+      "p",
+      "",
+      "Dropbear, le serveur SSH d’OpenWrt, n’est pas installé ou pas configuré sur ce routeur. Il n’y a donc rien à régler ici.",
+    );
   const c = charge("dropbear");
   if (c) return c;
   const D = de("dropbear", "dropbear"),
@@ -151,7 +161,7 @@ function vueSsh() {
             ),
           );
         }),
-        X.ssh == null ? "Chargement…" : "Aucune clé.",
+        X.ssh == null ? raison("page-ssh") : "Aucune clé.",
       ),
     ),
   ];
@@ -234,7 +244,7 @@ function vueTaches() {
           const m = /^(@\w+|(?:\S+\s+){4}\S+)\s+(.*)$/.exec(l) || [0, "", l];
           return tr("", mono(m[1]), m[2]);
         }),
-        X.cron == null ? "Chargement…" : "Aucune tâche.",
+        X.cron == null ? raison("page-taches") : "Aucune tâche.",
       ),
     ),
     partie(
@@ -248,7 +258,7 @@ function vueTaches() {
           (t) => (/^exit 0\s*$/m.test(t) ? "" : "Garde une ligne « exit 0 » à la fin."),
         ),
       ),
-      h("pre", { class: "sortie" }, X.rc == null ? "Chargement…" : X.rc || "Aucune commande."),
+      h("pre", { class: "sortie" }, X.rc == null ? raison("page-taches") : X.rc || "Aucune commande."),
     ),
   ];
 }
@@ -271,7 +281,7 @@ const vueNoyau = () =>
           m[3],
         );
       }),
-    X.noyau ? "Journal vide." : "Chargement…",
+    X.noyau ? "Journal vide." : raison("page-noyau"),
   );
 const DEC = [
     ["none", "Éteint"],

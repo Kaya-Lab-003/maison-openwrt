@@ -63,43 +63,54 @@
   --act: #a5231c;
   --prise: #ff9c86;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --encre: hsl(var(--t) 22% 91%);
-    --doux: hsl(var(--t) var(--sa) 68%);
-    --fond: hsl(var(--t) var(--sd, 30%) 10%);
-    --carte: hsl(var(--t) var(--sd, 30%) 15%);
-    --trait: hsl(var(--t) var(--sd, 30%) 26%);
-    --raie: hsl(var(--t) var(--sd, 30%) 18%);
-    --barre: #0a1f24;
-    --act: #1b7f74;
-    --bon: #6fcf9d;
-    --non: #ff947f;
-    --s1: #3987e5;
-    --s2: #d95926;
-    color-scheme: dark;
-  }
-  :root[data-theme="turquoise"] {
-    --barre: #083f4c;
-    --barre2: #0b5b6d;
-    --act: #0b7a95;
-  }
-  :root[data-theme="vert"] {
-    --sd: 16%;
-    --barre: #1d3a26;
-    --barre2: #2b5437;
-    --surb: #dcf0e1;
-    --cable: #9be0ad;
-    --surc: #12261a;
-    --act: #2c7a43;
-  }
-  :root[data-theme="rouge"] {
-    --sd: 12%;
-    --barre: #4d100d;
-    --barre2: #6f1b16;
-  }
+/* EN: Night: neutral greys, always dark. FR : Nuit : gris neutres, toujours sombre. */
+:root[data-theme="nuit"] {
+  --t: 220;
+  --sa: 9%;
+  --sd: 9%;
+  --barre: #15181d;
+  --barre2: #272c34;
+  --surb: #dce0e6;
+  --cable: #5aa2ff;
+  --surc: #071a30;
+  --act: #2b66c4;
+  --prise: #5aa2ff;
 }
-* {
+/* EN: data-sombre is set by the page: automatic, light or dark. FR : data-sombre est posé par la page : automatique, clair ou sombre. */
+:root:where([data-sombre]) {
+  --encre: hsl(var(--t) 22% 91%);
+  --doux: hsl(var(--t) var(--sa) 68%);
+  --fond: hsl(var(--t) var(--sd, 30%) 10%);
+  --carte: hsl(var(--t) var(--sd, 30%) 15%);
+  --trait: hsl(var(--t) var(--sd, 30%) 26%);
+  --raie: hsl(var(--t) var(--sd, 30%) 18%);
+  --barre: #0a1f24;
+  --act: #1b7f74;
+  --bon: #6fcf9d;
+  --non: #ff947f;
+  --s1: #3987e5;
+  --s2: #d95926;
+  color-scheme: dark;
+}
+:root[data-sombre][data-theme="turquoise"] {
+  --barre: #083f4c;
+  --barre2: #0b5b6d;
+  --act: #0b7a95;
+}
+:root[data-sombre][data-theme="vert"] {
+  --sd: 16%;
+  --barre: #1d3a26;
+  --barre2: #2b5437;
+  --surb: #dcf0e1;
+  --cable: #9be0ad;
+  --surc: #12261a;
+  --act: #2c7a43;
+}
+:root[data-sombre][data-theme="rouge"] {
+  --sd: 12%;
+  --barre: #4d100d;
+  --barre2: #6f1b16;
+}* {
   box-sizing: border-box;
 }
 [hidden] {
@@ -225,6 +236,24 @@ nav {
   color: var(--surb);
   padding: 0.4rem 0 1rem;
   border-top: 1px solid var(--barre2);
+}
+/* EN: On a computer, the menu and the page scroll separately. FR : Sur ordinateur, le menu et la page défilent séparément. */
+@media (min-width: 760.02px) {
+  #app {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  #app > nav,
+  #app > main {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  #app > nav {
+    scrollbar-width: thin;
+    scrollbar-color: var(--barre2) transparent;
+  }
 }
 nav h2 {
   font-size: 0.875rem;

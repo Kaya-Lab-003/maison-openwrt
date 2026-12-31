@@ -1,5 +1,11 @@
 # Changelog / Journal des versions
 
+## 1.2.0 (2026-12-30)
+
+**EN** Thanks to the first testers on the OpenWrt forum. New: update Maison from the About page, brightness setting (automatic, light, dark) and a Night theme, the menu and the page scroll separately. Fixed: the SSH access page no longer loads forever on routers without Dropbear, and other pages now say why they cannot load. "2.4 GHz" is written with a point in English, and dates and numbers follow the region of the browser. Wi-Fi is also listed under Network, and About is the last entry under System.
+
+**FR** Merci aux premiers testeurs du forum OpenWrt. Nouveau : mise à jour de Maison depuis la page À propos, réglage de la luminosité (automatique, clair, sombre) et thème Nuit, menu et page qui défilent séparément. Corrigé : la page Accès SSH ne charge plus sans fin sur les routeurs sans Dropbear, et les autres pages disent maintenant pourquoi elles ne peuvent pas charger. « 2.4 GHz » s'écrit avec un point en anglais, et les dates et nombres suivent la région du navigateur. Le Wi-Fi est aussi dans Réseau, et À propos est la dernière entrée de Système.
+
 ## 1.1.1 (2026-12-29)
 
 **EN** Fixed: in the menu, the group of the current screen (and "Advanced LuCI") could not be folded.

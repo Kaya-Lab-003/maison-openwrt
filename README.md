@@ -31,7 +31,7 @@ It is a single page served by the router itself. No cloud, no account, no tracki
 ![Firewall rules](docs/images/firewall-en.png)
 ![VLANs and ports](docs/images/vlan-en.png)
 
-Four colour themes, light and dark, on computers and phones.
+Five colour themes, including a neutral dark one called Night, with automatic, light or dark brightness, on computers and phones.
 
 ![Themes](docs/images/themes.png)
 
@@ -66,7 +66,7 @@ Open **http://192.168.1.1/maison/**.
 
 The installer changes no network, Wi-Fi or firewall setting, and keeps LuCI. It offers two optional add-ons: the WireGuard VPN and the SSH terminal.
 
-**Update:** run the same two commands with the new file. **Remove:** `sh /tmp/maison-openwrt.sh uninstall`.
+**Update:** as `root`, open **System > About**, then **Check for updates** (from version 1.2). The router contacts GitHub only when you press that button, and checks the file (SHA-256) before installing it. From an older version, run the same two commands with the new file. **Remove:** `sh /tmp/maison-openwrt.sh uninstall`.
 
 After an OpenWrt upgrade, run the installer again.
 
@@ -110,7 +110,7 @@ Device lost or sold? Click **Remove** next to its name: its access is withdrawn.
 |---|---|
 | OpenWrt | 25.12 recommended. 22.03 to 24.10 should work, not tested |
 | LuCI | Required, Maison uses its router modules |
-| Storage | About 250 KB. The SSH terminal adds 3 to 4 MB |
+| Storage | About 300 KB. The SSH terminal adds 3 to 4 MB |
 
 | Device | OpenWrt | Status |
 |---|---|---|

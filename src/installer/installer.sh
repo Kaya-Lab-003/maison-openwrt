@@ -9,6 +9,7 @@
 # Copyright (c) 2026 Adnen Yakoubi (Kaya Lab)
 #
 #   sh maison-openwrt.sh              install or update   / installer ou mettre à jour
+#   sh maison-openwrt.sh maj          update, no questions (used by the console) / mise à jour sans question
 #   sh maison-openwrt.sh uninstall    remove              / désinstaller
 #
 # Installing changes no network, Wi-Fi or firewall setting, and keeps LuCI.
@@ -32,7 +33,7 @@ else paquets() { return 1; }; fi
 
 case "$1" in desinstaller|uninstall)
   [ -x "$INI" ] && { "$INI" stop; "$INI" disable; }
-  rm -f "$INI" "$LIBX/horaires" "$LIBX/terminal" "$WEB/p/bloque" "$R/etc/config/maison" "$R/etc/config/maison_ssh"
+  rm -f "$INI" "$LIBX/horaires" "$LIBX/terminal" "$LIBX/maj" "$WEB/p/bloque" "$R/etc/config/maison" "$R/etc/config/maison_ssh"
   rm -f "$WWW/index.html" "$ACL"
   rmdir "$LIBX" "$WWW" "$WEB/p" "$WEB" "${WEB%/*}" 2>/dev/null
   uci -q delete rpcd.maison && uci commit rpcd
@@ -53,6 +54,7 @@ H="$(uci -q get rpcd.maison.password)"
 if [ -n "$H" ]; then
   dire "Mise à jour : le mot de passe du compte « maison » ne change pas." "Update: the password of the 'maison' account does not change."
 else
+  [ "$1" = maj ] && arret "Maison n'est pas installée." "Maison is not installed."
   dire "Choisis un mot de passe pour le compte « maison » (lecture seule)." "Choose a password for the 'maison' account (read only)."
   dire "Prends-en un différent de celui de root. 8 caractères minimum." "Make it different from root's. 8 characters minimum."
   printf '%s' "$(t "Mot de passe : " "Password: ")"; read -r -s P; echo
@@ -67,7 +69,7 @@ mkdir -p "$WWW" "${ACL%/*}" "$LIBX" "$WEB/p" "${INI%/*}" "$R/etc/config" || ecri
 for c in maison maison_ssh; do [ -f "$R/etc/config/$c" ] || : > "$R/etc/config/$c"; done
 chmod 600 "$R/etc/config/maison_ssh"
 @FICHIERS@
-chmod 755 "$LIBX/horaires" "$LIBX/terminal" "$INI" "$WEB/p/bloque"
+chmod 755 "$LIBX/horaires" "$LIBX/terminal" "$LIBX/maj" "$INI" "$WEB/p/bloque"
 chmod 644 "$ACL" "$WWW/index.html"
 
 uci -q delete rpcd.maison
@@ -77,6 +79,9 @@ uci set rpcd.maison.password="$H"
 uci add_list rpcd.maison.read=maison
 uci commit rpcd
 "$INI" enable; "$INI" restart
+
+# EN: Update started from the console: nothing to ask. FR : Mise à jour lancée depuis la console : rien à demander.
+if [ "$1" = maj ]; then /etc/init.d/rpcd restart; exit 0; fi
 
 VPN=
 if ! command -v wg >/dev/null 2>&1 && oui "Installer aussi le VPN WireGuard ? Il faut Internet et un redémarrage." "Also install the WireGuard VPN? Needs internet and a restart."; then

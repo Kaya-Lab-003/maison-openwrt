@@ -145,6 +145,8 @@ def uci(m, a, who):
         )
         if not ok:
             return [6]
+        if c in st.get("absents", ()):
+            return [4]
     base = staged.setdefault(who, copy.deepcopy(CFG)) if m in ("set", "add", "delete") else staged.get(who, CFG)
     if m == "get":
         return [0, {"values": base[c].get(a["section"]) if "section" in a else base[c]}]
@@ -301,6 +303,17 @@ def ans(o, m, a):
         )
         appels.append(("term", a["params"], r.stdout))
         return {"code": r.returncode, "stdout": r.stdout}
+    if m == "exec" and a["command"].endswith("maison/maj"):
+        # EN: the real script is tested in test_update.py. FR : le vrai script est testé dans test_update.py.
+        appels.append(("maj", a["params"]))
+        q = a["params"][0]
+        if q == "installer":
+            st["etapes"] = [{"etape": z, "code": ""} for z in ("telechargement", "verification", "installation")] + [st["finmaj"]]
+        z = st["publie"] if q == "verifier" else {"ok": 1} if q == "installer" else st["etapes"].pop(0) if len(st["etapes"]) > 1 else st["etapes"][0]
+        if z.get("etape") == "fini":
+            st["page"] = PAGE.replace(b"| Adnen Yakoubi, Kaya Lab | MIT */", b"| x */").replace(b"/*! Maison ", b"/*! Maison 9.9.9 | ", 1)
+            st["exp"] = True
+        return {"code": 0, "stdout": json.dumps(z)}
     if m == "exec" and a["command"] == "/usr/bin/traceroute":
         return None
     if m == "read" and o == "file":
@@ -499,7 +512,7 @@ class H(http.server.BaseHTTPRequestHandler):
         s.send_response(200)
         s.send_header("Content-Type", "text/html")
         s.end_headers()
-        s.wfile.write(PAGE)
+        s.wfile.write(st.get("page") or PAGE)
 
     def do_POST(s):
         if s.path.startswith("/cgi-bin/luci/"):
@@ -1576,3 +1589,103 @@ with sync_playwright() as p:
     json.dump(OUB, open("oublis.json", "w"), ensure_ascii=False)
     g.reload()
     print("thème gardé:", g.evaluate("document.documentElement.dataset.theme"), "erreurs", e)
+
+    print("== version 1.2")
+    b.close()
+    b = p.chromium.launch()
+    st["exp"] = False
+    for loc, texte in (("en-GB", True), ("fr-FR", False)):
+        g = b.new_page(locale=loc, viewport={"width": 1300, "height": 560}, color_scheme="light")
+        e = []
+        g.on("pageerror", lambda x: e.append(str(x)))
+        g.goto("http://127.0.0.1:8099/")
+        assert g.evaluate("LOC()") == loc and g.evaluate("nb(1234.5,1)") == ("1,234.5" if texte else "1\u202f234,5")
+        g.fill("#u", "root")
+        g.fill("#p", "bon")
+        g.click("#f button")
+        g.wait_for_timeout(900)
+        va = lambda k: (g.evaluate("k=>aller(k)", k), g.wait_for_timeout(700))
+        tout = lambda: g.inner_text("#vue")
+        if texte:
+            for k in g.evaluate("Object.keys(V)"):
+                va(k)
+                assert not re.search(r"\d,\d (?!\d)|\d,\d+ (G|M|k)", g.inner_text("#app")), (k, "virgule décimale en anglais")
+        # Menu et page défilent chacun de leur côté, et l'actualisation garde les deux positions.
+        g.evaluate("for(const z of document.querySelectorAll('#nl .grp[aria-expanded=false]'))z.click()")
+        g.evaluate("for(let z;z=document.querySelector('#nl .grp[aria-expanded=false]');)z.click()")
+        va("reglages")
+        P = lambda: g.evaluate("[scrollY,document.querySelector('#nav').scrollTop,document.querySelector('#app>main').scrollTop]")
+        g.evaluate("document.querySelector('#nav').scrollTop=0")
+        g.mouse.move(100, 300)
+        g.mouse.wheel(0, 200)
+        g.wait_for_timeout(300)
+        assert P() == [0, 200, 0], P()
+        g.mouse.move(800, 300)
+        g.mouse.wheel(0, 90)
+        g.wait_for_timeout(300)
+        q = P()
+        assert q[:2] == [0, 200] and q[2] > 0, q
+        g.wait_for_timeout(4500)
+        assert P() == q, "l'actualisation déplace la page"
+        N = g.locator("#nl > button").all_text_contents()
+        i = N.index("System" if texte else "Système")
+        assert N[N.index("Network" if texte else "Réseau") - 1] == ("About" if texte else "À propos"), N
+        assert N.count("Wi-Fi") == 2
+        # Sans Dropbear : une explication, pas un chargement sans fin.
+        st["absents"] = ("dropbear",)
+        va("ssh")
+        g.wait_for_timeout(4500)
+        assert "Dropbear" in tout() and "…" not in tout(), tout()
+        st["absents"] = ("network",)
+        va("vlan")
+        g.wait_for_timeout(4500)
+        assert "OpenWrt" in tout() and "…" not in tout(), tout()
+        st["absents"] = ()
+        va("ssh")
+        g.wait_for_timeout(4500)
+        assert "Dropbear," not in tout(), tout()
+        # Luminosité et thème Nuit, gardés après rechargement.
+        S = lambda: g.evaluate("RACINE.hasAttribute('data-sombre')")
+        assert not S()
+        g.emulate_media(color_scheme="dark")
+        assert S()
+        g.click("#bt")
+        g.select_option("dialog select", "clair")
+        assert not S()
+        g.locator(".th").nth(4).click()
+        assert S() and g.locator("dialog select").is_disabled()
+        g.click("dialog .b")
+        g.reload()
+        g.wait_for_timeout(900)
+        assert S() and g.evaluate("RACINE.dataset.theme") == "nuit"
+        # Mise à jour depuis « À propos ».
+        nul = len([z for z in appels if z[0] == "maj"])
+        st["publie"] = {"version": "0.0.1"}
+        va("apropos")
+        assert len([z for z in appels if z[0] == "maj"]) == nul, "aucune vérification sans clic"
+        cl = lambda k: (g.click(f'[data-k="{k}"]'), g.wait_for_timeout(500))
+        cl("mv")
+        assert not g.locator('[data-k="mi"]').count()
+        st["publie"] = {"erreur": "reseau"}
+        cl("mv")
+        assert "GitHub" in tout()
+        st["publie"] = {"version": "9.9.9", "en": "News <b>x</b>", "fr": "Nouveau <b>x</b>"}
+        cl("mv")
+        assert "<b>x</b>" in tout() and "9.9.9" in tout()
+        st["finmaj"] = {"etape": "erreur", "code": "somme"}
+        cl("mi")
+        g.click("dialog .b")
+        g.wait_for_timeout(7500)
+        assert ("does not match" if texte else "ne correspond pas") in g.inner_text("#toast"), g.inner_text("#toast")
+        st["finmaj"] = {"etape": "fini", "code": ""}
+        cl("mi")
+        g.click("dialog .b")
+        g.wait_for_url("**/*")
+        g.wait_for_timeout(12000)
+        assert g.is_visible("#entree"), "la page doit se recharger et redemander la connexion"
+        print(loc, g.inner_text("#msg"), "|", g.inner_text("#toast"), e)
+        assert not e
+        st["exp"] = False
+        st.pop("page")
+        g.close()
+    print("version 1.2 : tout est bon")

@@ -31,7 +31,7 @@ C'est une seule page, servie par le routeur lui-même. Pas de cloud, pas de comp
 ![Règles de pare-feu](docs/images/firewall-fr.png)
 ![VLAN et prises](docs/images/vlan-fr.png)
 
-Quatre thèmes de couleur, clairs et sombres, sur ordinateur et téléphone.
+Cinq thèmes de couleur, dont un sombre et neutre appelé Nuit, avec une luminosité automatique, claire ou sombre, sur ordinateur et téléphone.
 
 ![Thèmes](docs/images/themes.png)
 
@@ -66,7 +66,7 @@ Ouvre **http://192.168.1.1/maison/**.
 
 L'installeur ne change ni le réseau, ni le Wi-Fi, ni le pare-feu, et garde LuCI. Il propose deux ajouts facultatifs : le VPN WireGuard et le terminal SSH.
 
-**Mettre à jour :** relance les deux mêmes commandes avec le nouveau fichier. **Désinstaller :** `sh /tmp/maison-openwrt.sh desinstaller`.
+**Mettre à jour :** avec `root`, ouvre **Système > À propos**, puis **Vérifier les mises à jour** (à partir de la version 1.2). Le routeur contacte GitHub seulement quand tu appuies sur ce bouton, et vérifie le fichier (SHA-256) avant de l'installer. Depuis une version plus ancienne, relance les deux mêmes commandes avec le nouveau fichier. **Désinstaller :** `sh /tmp/maison-openwrt.sh desinstaller`.
 
 Après une mise à jour d'OpenWrt, relance l'installeur.
 
@@ -110,7 +110,7 @@ Appareil perdu ou vendu ? Clique sur **Supprimer** à côté de son nom : son ac
 |---|---|
 | OpenWrt | 25.12 conseillé. 22.03 à 24.10 devraient marcher, non testé |
 | LuCI | Obligatoire, Maison utilise ses modules |
-| Stockage | Environ 250 Ko. Le terminal SSH ajoute 3 à 4 Mo |
+| Stockage | Environ 300 Ko. Le terminal SSH ajoute 3 à 4 Mo |
 
 | Appareil | OpenWrt | État |
 |---|---|---|

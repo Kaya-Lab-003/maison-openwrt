@@ -67,8 +67,12 @@ async function lire() {
   const kc = c.length,
     cf = admin ? vue(page)[6] || [] : [];
   cf.forEach((q) => c.push(["uci", "get", { config: q }]));
-  const x = c.length ? await lireN(c) : [];
+  // EN: E keeps the reason of a failed read, so the screen can say it instead of loading forever.
+  // FR : E garde la raison d’une lecture ratée, pour l’afficher au lieu de charger sans fin.
+  const y = c.length ? await brut(c) : [],
+    x = y.map((z) => (z && z.code === 0 ? z.v : null));
   cf.forEach((q, j) => {
+    E[q] = x[kc + j] ? 0 : (y[kc + j] || {}).code || 9;
     if (x[kc + j])
       C[q] = Object.values(x[kc + j].values || {})
         .sort((a, b) => a[".index"] - b[".index"])
@@ -76,6 +80,7 @@ async function lire() {
   });
   if (extra) {
     const v = x[ke];
+    E[page] = v ? 0 : (y[ke] || {}).code || 9;
     if (page === "appareils" || page === "carte") dh = v ? Object.values(v.values || {}) : null;
     else if (page === "services") rcs = v;
     else procs = v ? v.result || [] : null;

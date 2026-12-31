@@ -14,7 +14,14 @@ const secret = ({ key, sae_password, password, private_key, preshared_key, ...z 
 });
 const conf = (c) => C[c] || [],
   de = (c, t) => conf(c).filter((z) => z[".type"] === t),
-  charge = (c) => (C[c] ? null : h("p", "doux", "Chargement…"));
+  // EN: Loading, or the reason why it cannot load. FR : Chargement, ou la raison pour laquelle c’est impossible.
+  raison = (k) =>
+    !E[k]
+      ? "Chargement…"
+      : E[k] === 4
+        ? "Cette partie d’OpenWrt n’est pas installée ou pas configurée sur ce routeur."
+        : "Le routeur a refusé cette lecture. Quitte puis reconnecte-toi avec root. Si ça continue, relance l’installateur de Maison.",
+  charge = (c) => (C[c] && !E[c] ? null : h("p", "doux", raison(c)));
 const ZN = () => (fw || []).filter((z) => z[".type"] === "zone").map((z) => z.name),
   zoneIp = (ip) => {
     const i = S.n.find((n) => (n["ipv4-address"] || []).some((a) => memeRes(a.address, ip, a.mask)));
@@ -204,6 +211,12 @@ const exe = async (command, params, ms = 30000) => {
 };
 const lireF = async (p) => {
     const [x] = await brut([["file", "read", { path: p }]]);
-    return x && x.code === 0 ? x.v.data || "" : "";
+    if (x && x.code === 0) return x.v.data || "";
+    // EN: 4 = no such file, 5 = empty file. Anything else must not look like an empty file, or saving would erase it.
+    // FR : 4 = fichier absent, 5 = fichier vide. Le reste ne doit pas passer pour un fichier vide : enregistrer l’effacerait.
+    if (x && (x.code === 4 || x.code === 5)) return "";
+    const e = Error("Refusé par le routeur (code " + (x ? x.code : "?") + ").");
+    e.code = x ? x.code : 9;
+    throw e;
   },
   ecrireF = (path, data, mode) => ordre("file", "write", { path, data, mode });

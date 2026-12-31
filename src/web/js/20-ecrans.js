@@ -999,7 +999,7 @@ const V = {
                   ),
                 ),
               ),
-            rcs ? "Aucun service." : "Chargement…",
+            rcs ? "Aucun service." : raison("services"),
           ),
     1,
   ],
@@ -1028,7 +1028,6 @@ const V = {
     0,
     ["system"],
   ],
-  apropos: ["Système", "À propos", () => vueApropos(), 0, null, 1],
   processus: [
     "Système",
     "Processus",
@@ -1041,8 +1040,9 @@ const V = {
               .map((p) => [parseFloat(p["%CPU"]) || 0, p])
               .sort((a, b) => b[0] - a[0] || (+b[1].VSZ || 0) - (+a[1].VSZ || 0))
               .map(([, p]) => tr("", mono(p.PID), p.USER, mono(p["%CPU"]), mono(p["%MEM"]), p.COMMAND)),
-            procs ? "Aucun processus." : "Chargement…",
+            procs ? "Aucun processus." : raison("processus"),
           ),
     1,
   ],
+  apropos: ["Système", "À propos", () => vueApropos()],
 };

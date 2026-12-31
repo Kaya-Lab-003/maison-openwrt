@@ -575,14 +575,23 @@ const THEMES = {
   turquoise: ["Bleu turquoise", "#0a5c6e", "#62e4e6"],
   vert: ["Vert pâle", "#cde6d2", "#2c7a43"],
   rouge: ["Rouge", "#8f1a16", "#ffd2c2"],
+  nuit: ["Nuit", "#15181d", "#5aa2ff"],
 };
 function themes() {
-  const D = document.documentElement,
+  const D = RACINE,
+    L = choix(
+      [
+        ["auto", "Automatique, comme ton appareil"],
+        ["clair", "Clair"],
+        ["sombre", "Sombre"],
+      ],
+      lumiere,
+    ),
     B = Object.entries(THEMES).map(([k, [n, a, b]]) => {
       const i = h("i");
       i.style.borderLeftColor = a;
       i.style.borderBottomColor = b;
-      i.style.background = "#eef2f2";
+      i.style.background = k === "nuit" ? "#23262c" : "#eef2f2";
       const e = h(
         "button",
         {
@@ -591,9 +600,9 @@ function themes() {
           "aria-pressed": String(D.dataset.theme === k),
           on: () => {
             D.dataset.theme = k;
-            try {
-              localStorage.setItem("maison-theme", k);
-            } catch (x) {}
+            garder("maison-theme", k);
+            L.disabled = k === "nuit";
+            ambiance();
             B.forEach((z) => z.setAttribute("aria-pressed", String(z === e)));
           },
         },
@@ -602,13 +611,19 @@ function themes() {
       );
       return e;
     });
+  L.disabled = D.dataset.theme === "nuit";
+  L.onchange = () => {
+    garder("maison-lumiere", (lumiere = L.value));
+    ambiance();
+  };
   $("dlg").replaceChildren(
     h(
       "form",
       { method: "dialog" },
       h("h2", { id: "dt" }, "Thème"),
       ...B,
-      h("p", "doux", "Le choix est gardé dans ce navigateur. Le mode sombre suit celui de ton appareil."),
+      champ("Luminosité", L),
+      h("p", "doux", "Le choix est gardé dans ce navigateur. Le thème Nuit est toujours sombre."),
       h("div", "act", h("button", "b", "Fermer")),
     ),
   );

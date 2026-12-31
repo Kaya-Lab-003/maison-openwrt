@@ -171,7 +171,7 @@ function vueLogiciels() {
                   ),
           ),
         ),
-        X.pk ? "Aucun logiciel." : "Chargement…",
+        X.pk ? "Aucun logiciel." : raison("page-logiciels"),
       ),
     ),
   ];

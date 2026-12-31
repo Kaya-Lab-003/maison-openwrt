@@ -16,6 +16,7 @@ Maison has no server of its own. The page calls OpenWrt's `ubus` API, with the r
 | `src/router/acl.json` | Access rules for `rpcd` |
 | `src/router/horaires.sh` | Service that applies schedules and the block page redirect, in its own nftables table |
 | `src/router/bloque.sh` | Block page, served on port 8088 |
+| `src/router/maj.sh` | Self-update from the About page: reads `dist/version.json`, checks the SHA-256, then runs the installer |
 | `src/router/terminal.sh` | Starts one `ttyd` per SSH session, on ports 7691 to 7693 |
 | `src/installer/installer.sh` | Installer template |
 | `build.py` | Puts everything into `dist/maison-openwrt.sh` |

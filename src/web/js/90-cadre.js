@@ -36,6 +36,9 @@ const QUOTIDIEN = ["carte", "appareils", "wifi", "invites", "horaires", "filtre"
     terminal: "Ouvre une session SSH sans quitter la page.",
     reglages: "Nom, mot de passe, sauvegarde, redémarrage et mise à jour.",
   },
+  // EN: Everyday screens that people also look for in an advanced group: a second entry, after the given screen.
+  // FR : Écrans du quotidien que l’on cherche aussi dans un groupe avancé : une deuxième entrée, après l’écran indiqué.
+  AUSSI = { interfaces: "wifi" },
   ouverts = (() => {
     try {
       return new Set(JSON.parse(localStorage.getItem("maison-menu") || "[]"));
@@ -46,23 +49,24 @@ const QUOTIDIEN = ["carte", "appareils", "wifi", "invites", "horaires", "filtre"
 // EN: Two-level menu. Open groups are remembered in this browser. Going to a screen opens its group (entree), but any group can be folded, even that one.
 // FR : Menu à deux niveaux. Les groupes ouverts sont retenus dans ce navigateur. Aller à un écran ouvre son groupe (entree), mais chacun peut être replié, même celui-là.
 function menu(entree) {
-  const b = (k, n) =>
+  const b = (k, n, sansIcone) =>
       h(
         "button",
         { type: "button", "aria-current": k === page ? "page" : null, on: () => aller(k) },
-        ICONE[k] ? ico(ICONE[k]) : null,
+        ICONE[k] && !sansIcone ? ico(ICONE[k]) : null,
         n,
       ),
     g = {};
-  for (const [k, v] of Object.entries(V)) if (!ICONE[k]) (g[v[0]] = g[v[0]] || []).push(k);
-  if (entree) for (const [t, l] of Object.entries(g)) if (l.includes(page)) ouverts.add(t);
+  for (const [k, v] of Object.entries(V))
+    if (!ICONE[k]) (g[v[0]] = g[v[0]] || []).push(k, ...(AUSSI[k] ? [AUSSI[k]] : []));
+  if (entree) for (const [t, l] of Object.entries(g)) if (l.includes(page) && !ICONE[page]) ouverts.add(t);
   const groupe = ([t, l]) => {
     const on = ouverts.has(t);
     return [
       h(
         "button",
         {
-          class: "grp" + (!on && l.includes(page) ? " ici" : ""),
+          class: "grp" + (!on && l.includes(page) && !ICONE[page] ? " ici" : ""),
           type: "button",
           "aria-expanded": String(on),
           on: () => {
@@ -77,7 +81,7 @@ function menu(entree) {
         },
         t,
       ),
-      ...(on ? l.map((k) => b(k, V[k][1])) : []),
+      ...(on ? l.map((k) => b(k, V[k][1], 1)) : []),
     ];
   };
   const dl = document.querySelector("#nl details"),
@@ -110,6 +114,7 @@ function aller(k) {
   $("nav").classList.remove("ouvert");
   $("burger").setAttribute("aria-expanded", "false");
   menu(true);
+  document.querySelector("#app > main").scrollTop = 0;
   dessiner();
   boucle();
   if (admin) chargerPage();
@@ -149,6 +154,7 @@ function sortir(m) {
   S = ct = fw = wl = journal = ma = sy = vp = dh = rcs = procs = null;
   C = {};
   X = {};
+  E = {};
   luciMenu = null;
   rendu = "";
   prev = {};
@@ -497,6 +503,16 @@ function faux() {
           result: { UTC: { tzstring: "UTC0" }, "America/Toronto": { tzstring: "EST5EDT,M3.2.0,M11.1.0" } },
         });
       case "file.exec":
+        if (/maison\/maj$/.test(a.command))
+          return A({
+            code: 0,
+            stdout: JSON.stringify(
+              {
+                verifier: { version: VERSION },
+                installer: { ok: 1 },
+              }[a.params[0]] || { etape: "fini" },
+            ),
+          });
         return A({
           code: 0,
           stdout: /dmesg/.test(a.command)
@@ -662,3 +678,10 @@ function faux() {
 // FR : Pas de routeur sur GitHub Pages : la démo s’ouvre seule.
 if (/\.github\.io$/.test(location.hostname)) $("demo").click();
 else if (sid) boucle();
+try {
+  const v = sessionStorage.getItem("maison-maj");
+  if (v) {
+    sessionStorage.removeItem("maison-maj");
+    if (v === VERSION) dire("Maison " + v + " est installée. Reconnecte-toi.", 15000);
+  }
+} catch (e) {}
