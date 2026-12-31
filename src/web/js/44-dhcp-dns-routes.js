@@ -100,7 +100,7 @@ function vueDns() {
         config: "dhcp",
         nom: (x) => x.name,
         editer: editerNom,
-        vide: "Aucun nom. Exemple : nas.lan vers 192.168.1.20.",
+        vide: "Aucun nom. Exemple : nas.lan vers " + exIp(20) + ".",
         cols: [
           ["Nom", (x) => x.name],
           ["Adresse", (x) => mono(x.ip)],
@@ -172,7 +172,7 @@ const editerRoute = (x) =>
         o: () => S.n.map((i) => [i.interface, i.interface]),
         d: "lan",
       },
-      { k: "gateway", t: "Passerelle", p: "192.168.1.254", v: ip4 },
+      { k: "gateway", t: "Passerelle", p: exIp(254), v: ip4 },
       { k: "metric", t: "Métrique", g: "num", v: (v) => (/^\d{1,6}$/.test(v) ? "" : "Métrique invalide.") },
     ],
     fait: "Route enregistrée.",

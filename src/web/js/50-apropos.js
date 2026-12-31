@@ -14,6 +14,7 @@ const VERSION = "@VERSION@",
 // FR : Aucune vérification automatique : le routeur contacte GitHub seulement quand on appuie sur le bouton.
 const MAJ = "/usr/libexec/maison/maj",
   ERR_MAJ = {
+    absent: "GitHub a répondu, mais aucune version n’y est publiée pour le moment. Réessaie plus tard.",
     reseau: "GitHub n’a pas répondu. Vérifie qu’Internet fonctionne sur le routeur et que son heure est juste.",
     somme: "Le fichier reçu ne correspond pas à la version publiée. Rien n’a été modifié. Réessaie dans dix minutes.",
     version: "Une autre version vient d’être publiée. Vérifie à nouveau.",
@@ -37,7 +38,7 @@ async function verifierMaj() {
   dessiner();
   try {
     const r = await majOrdre("verifier");
-    X.maj = r.erreur || !/^\d+\.\d+\.\d+$/.test(r.version) ? { err: ERR_MAJ.reseau } : r;
+    X.maj = r.erreur || !/^\d+\.\d+\.\d+$/.test(r.version) ? { err: ERR_MAJ[r.erreur] || ERR_MAJ.reseau } : r;
   } catch (e) {
     X.maj = { err: e.name === "TimeoutError" ? ERR_MAJ.reseau : e.message };
   }

@@ -17,7 +17,11 @@ async function chargerPage() {
       X.cron = await lireF("/etc/crontabs/root");
       X.rc = await lireF("/etc/rc.local");
     }
-    if (p === "noyau") X.noyau = ((await exe("/bin/dmesg", ["-r"])).stdout || "").trim().split("\n");
+    if (p === "noyau") {
+      X.noyau = ((await exe("/bin/dmesg", ["-r"])).stdout || "").trim().split("\n");
+      // EN: The kernel counts seconds since startup: turn them into a date. FR : Le noyau compte en secondes depuis le démarrage : on en fait une date.
+      X.allume = Date.now() - (S.i.uptime || 0) * 1000;
+    }
     if (p === "terminal") {
       const Z = await brut([
           ["file", "stat", { path: "/usr/bin/ttyd" }],
@@ -264,7 +268,7 @@ function vueTaches() {
 }
 const vueNoyau = () =>
   T(
-    ["Temps", "Niveau", "Message"],
+    ["Heure", "Niveau", "Message"],
     [...(X.noyau || [])]
       .reverse()
       .slice(0, 400)
@@ -273,7 +277,7 @@ const vueNoyau = () =>
           n = m[1] & 7;
         return tr(
           "",
-          mono(m[2] ? nb(+m[2], 1) + " s" : ""),
+          mono(m[2] ? new Date(X.allume + m[2] * 1000).toLocaleString(LOC()) : ""),
           et(
             n <= 3 ? false : null,
             ["Urgence", "Alerte", "Critique", "Erreur", "Avertissement", "Avis", "Info", "Détail"][n],

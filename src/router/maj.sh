@@ -19,7 +19,9 @@ etat() { printf '{"etape":"%s","code":"%s"}\n' "$1" "$2" > "$RUN/maj.tmp" && mv 
 rate() { rm -rf "$D"; etat erreur "$1"; exit 1; }
 # EN: HTTPS only, and the certificate is checked. FR : HTTPS seulement, et le certificat est vérifié.
 command -v uclient-fetch >/dev/null 2>&1 && OUTIL=uclient-fetch || OUTIL=wget
-prendre() { $OUTIL -q -T 15 -O "$2" "$SOURCE/$1" 2>/dev/null && [ -s "$2" ]; }
+# EN: Both tools return 8 when the server answers with an error, such as 404. FR : Les deux outils rendent 8 quand le serveur répond par une erreur, comme 404.
+prendre() { $OUTIL -q -T 15 -O "$2" "$SOURCE/$1" 2>/dev/null ; P=$?; [ $P = 0 ] && [ -s "$2" ]; }
+panne() { [ "$P" = 8 ] && echo absent || echo reseau; }
 champ() { jsonfilter -i "$1" -e "@.$2" 2>/dev/null; }
 version_ok() { echo "$1" | grep -qE '^[0-9]{1,4}\.[0-9]{1,4}\.[0-9]{1,4}$'; }
 # EN: true if $1 is newer than $2. FR : vrai si $1 est plus récente que $2.
@@ -33,7 +35,7 @@ principal() {
   case "$1" in
     verifier)
       D="$(mktemp -d /tmp/maison.XXXXXX)" || exit 1
-      if prendre version.json "$D/v" && version_ok "$(champ "$D/v" version)"; then cat "$D/v"; else echo '{"erreur":"reseau"}'; fi
+      if prendre version.json "$D/v" && version_ok "$(champ "$D/v" version)"; then cat "$D/v"; else echo "{\"erreur\":\"$(panne)\"}"; fi
       rm -rf "$D" ;;
     etat) cat "$RUN/maj" 2>/dev/null || echo '{"etape":""}' ;;
     installer)
@@ -45,7 +47,7 @@ principal() {
       echo '{"ok":1}' ;;
     travailler)
       D="$(mktemp -d /tmp/maison.XXXXXX)" || rate place
-      prendre version.json "$D/v" || rate reseau
+      prendre version.json "$D/v" || rate "$(panne)"
       N="$(champ "$D/v" version)"; SOMME="$(champ "$D/v" sha256)"
       [ "$N" = "$2" ] || rate version
       plus_recente "$N" "$VERSION" || rate ancienne
@@ -53,7 +55,7 @@ principal() {
       # EN: The page and its scripts need about 400 KB. FR : La page et ses scripts prennent environ 400 Ko.
       LIBRE="$(df -k "${MAISON_RACINE:-/}" | awk 'NR > 1 { l = $(NF - 2) } END { print l + 0 }')"
       [ "$LIBRE" -ge 500 ] || rate place
-      prendre maison-openwrt.sh "$D/i" || rate reseau
+      prendre maison-openwrt.sh "$D/i" || rate "$(panne)"
       etat verification
       [ "$(sha256sum "$D/i" | cut -d' ' -f1)" = "$SOMME" ] || rate somme
       sh -n "$D/i" 2>/dev/null || rate somme

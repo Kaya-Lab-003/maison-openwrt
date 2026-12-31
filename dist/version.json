@@ -1,7 +1,7 @@
 {
- "version": "1.2.0",
+ "version": "1.2.1",
  "date": "2026-12-30",
- "sha256": "cb0970790c8d2f95cbe3ce352961872bfd81d51d97ab45ccfca495aa73ad9be5",
- "en": "Thanks to the first testers on the OpenWrt forum. New: update Maison from the About page, brightness setting (automatic, light, dark) and a Night theme, the menu and the page scroll separately. Fixed: the SSH access page no longer loads forever on routers without Dropbear, and other pages now say why they cannot load. \"2.4 GHz\" is written with a point in English, and dates and numbers follow the region of the browser. Wi-Fi is also listed under Network, and About is the last entry under System.",
- "fr": "Merci aux premiers testeurs du forum OpenWrt. Nouveau : mise à jour de Maison depuis la page À propos, réglage de la luminosité (automatique, clair, sombre) et thème Nuit, menu et page qui défilent séparément. Corrigé : la page Accès SSH ne charge plus sans fin sur les routeurs sans Dropbear, et les autres pages disent maintenant pourquoi elles ne peuvent pas charger. « 2.4 GHz » s'écrit avec un point en anglais, et les dates et nombres suivent la région du navigateur. Le Wi-Fi est aussi dans Réseau, et À propos est la dernière entrée de Système."
+ "sha256": "2755507fa6752f28f72c46ca68a5602f425dbbae2cb974f70cdcdc969285c24e",
+ "en": "New: Maison warns you when a static address, a rule or a port forward still points to an old network. The kernel log shows real dates. Fixed: port panel and icon colours in dark themes, WireGuard shown as Ethernet, example addresses now follow your own network, and a clearer message when no update is published.",
+ "fr": "Nouveau : Maison t'avertit quand une adresse fixe, une règle ou une redirection vise encore un ancien réseau. Le journal du noyau affiche de vraies dates. Corrigé : couleurs du panneau des prises et des icônes dans les thèmes sombres, WireGuard affiché comme Ethernet, adresses d'exemple qui suivent ton réseau, et message plus clair quand aucune mise à jour n'est publiée."
 }

@@ -1,5 +1,11 @@
 # Changelog / Journal des versions
 
+## 1.2.1 (2026-12-30)
+
+**EN** New: Maison warns you when a static address, a rule or a port forward still points to an old network. The kernel log shows real dates. Fixed: port panel and icon colours in dark themes, WireGuard shown as Ethernet, example addresses now follow your own network, and a clearer message when no update is published.
+
+**FR** Nouveau : Maison t'avertit quand une adresse fixe, une règle ou une redirection vise encore un ancien réseau. Le journal du noyau affiche de vraies dates. Corrigé : couleurs du panneau des prises et des icônes dans les thèmes sombres, WireGuard affiché comme Ethernet, adresses d'exemple qui suivent ton réseau, et message plus clair quand aucune mise à jour n'est publiée.
+
 ## 1.2.0 (2026-12-30)
 
 **EN** Thanks to the first testers on the OpenWrt forum. New: update Maison from the About page, brightness setting (automatic, light, dark) and a Night theme, the menu and the page scroll separately. Fixed: the SSH access page no longer loads forever on routers without Dropbear, and other pages now say why they cannot load. "2.4 GHz" is written with a point in English, and dates and numbers follow the region of the browser. Wi-Fi is also listed under Network, and About is the last entry under System.

@@ -22,7 +22,7 @@ def outil(n, code):
 
 
 # uclient-fetch -q -T 15 -O FICHIER ADRESSE
-outil("uclient-fetch", '#!/bin/sh\n[ -e "%s/panne" ] && exit 4\ncp "$6" "$5"\n' % T)
+outil("uclient-fetch", '#!/bin/sh\n[ -e "%s/panne" ] && exit 4\n[ -e "%s/absent" ] && exit 8\ncp "$6" "$5"\n' % (T, T))
 outil("jsonfilter", "#!/usr/bin/env python3\nimport json,sys\nprint(json.load(open(sys.argv[2]))[sys.argv[4][2:]])\n")
 outil("uci", '#!/bin/sh\necho "$*" >> %s/uci.log\ncase "$*" in *ubus_prefix) echo /ubus;; *rpcd.maison.password) echo "\\$1\\$garde";; *ipaddr) echo 192.168.1.1/24;; esac\n' % T)
 for n in ("ubus", "nft"):
@@ -83,6 +83,9 @@ try:
     assert maj("verifier") == {"erreur": "reseau"}
     assert installer("9.9.9")["code"] == "reseau"
     (T / "panne").unlink()
+    (T / "absent").touch()
+    assert maj("verifier") == {"erreur": "absent"} and installer("9.9.9")["code"] == "absent"
+    (T / "absent").unlink()
     assert page.read_text() == avant, "un échec ne doit rien modifier"
     publier("9.9.9")
     assert installer("9.9.9") == {"etape": "fini", "code": ""}, (T / "run/maj.log").read_text()

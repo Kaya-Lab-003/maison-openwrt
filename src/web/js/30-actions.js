@@ -157,7 +157,7 @@ function editerRegle(x) {
       : L(sip)
             .concat(L(dip))
             .some((a) => !cidr(a))
-        ? "Adresse invalide. Exemples : 192.168.1.20 ou 192.168.1.0/24"
+        ? "Adresse invalide. Exemples : " + exIp(20) + " ou " + exIp(0) + "/24"
         : !cp.hidden && L(po).some((p) => !portOk(p))
           ? "Port invalide. Exemples : 443 ou 8000-8010"
           : de.value === vers.value
@@ -204,7 +204,7 @@ function editerRedir(x) {
       p0 || "tcp",
     ),
     ex = txt(r.src_dport || "", { placeholder: "8080 ou 8000-8010" }),
-    ip = txt(r.dest_ip || "", { list: "dl", placeholder: "192.168.1.20" }),
+    ip = txt(r.dest_ip || "", { list: "dl", placeholder: exIp(20) }),
     it = txt(r.dest_port || "", { placeholder: "Le même" });
   const go = () => {
     const v = {

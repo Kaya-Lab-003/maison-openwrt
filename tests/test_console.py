@@ -1644,6 +1644,25 @@ with sync_playwright() as p:
         va("ssh")
         g.wait_for_timeout(4500)
         assert "Dropbear," not in tout(), tout()
+        # Réglages qui visent un ancien réseau : signalés, sauf s'ils sont désactivés ou couverts par un réseau.
+        CFG["dhcp"]["vieux"] = {".name": "vieux", ".type": "host", ".index": 90, "name": "Ancien", "mac": ["AA:BB:CC:00:11:22"], "ip": "10.77.0.5"}
+        for k, z in (("a", {"src_ip": ["10.77.0.6"]}), ("b", {"src_ip": ["10.77.0.7"], "enabled": "0"}), ("c", {"src_ip": ["192.168.1.50"]}), ("d", {"src_ip": ["0.0.0.0/0"]}), ("e", {"dest": "wan", "dest_ip": ["10.77.0.8"]})):
+            CFG["firewall"]["t" + k] = {".name": "t" + k, ".type": "rule", ".index": 90, "name": "Essai_" + k, "src": "lan", "target": "REJECT", **z}
+        va("regles")
+        va("etat")
+        g.wait_for_timeout(4500)
+        assert "10.77.0.5" in tout() and "Essai_a" in tout(), tout()
+        assert not re.search("Essai_[bcde]", tout()), tout()
+        del CFG["dhcp"]["vieux"]
+        for k in "abcde":
+            del CFG["firewall"]["t" + k]
+        va("regles")
+        va("etat")
+        g.wait_for_timeout(4500)
+        assert "10.77" not in tout()
+        va("noyau")
+        g.wait_for_timeout(600)
+        assert re.search(r"20\d\d.*\d\d:\d\d", tout()), tout()
         # Luminosité et thème Nuit, gardés après rechargement.
         S = lambda: g.evaluate("RACINE.hasAttribute('data-sombre')")
         assert not S()

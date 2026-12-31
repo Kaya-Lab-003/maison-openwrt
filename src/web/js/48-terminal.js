@@ -31,7 +31,7 @@ const editerSession = (x) =>
         p: "Switch du bureau",
         v: (v) => (v.length <= 40 ? "" : "Ce nom est trop long."),
       },
-      { k: "host", t: "Adresse", req: 1, p: "192.168.1.2", v: hote },
+      { k: "host", t: "Adresse", req: 1, p: exIp(2), v: hote },
       { k: "port", t: "Port", g: "num", d: "22", req: 1, v: (v) => (portOk(v) ? "" : "Port invalide.") },
       {
         k: "user",

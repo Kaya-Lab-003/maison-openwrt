@@ -18,6 +18,9 @@
   --surc: #15292e;
   --act: #0b6b62;
   --prise: #f2b705;
+  --plaque: #0f2f36;
+  --plaque2: #557077;
+  --ico: var(--act);
   --encre: hsl(var(--t) 30% 13%);
   --doux: hsl(var(--t) var(--sa) 36%);
   --fond: hsl(var(--t) var(--sa) 93%);
@@ -75,6 +78,8 @@
   --surc: #071a30;
   --act: #2b66c4;
   --prise: #5aa2ff;
+  --plaque: #101216;
+  --plaque2: #4d5561;
 }
 /* EN: data-sombre is set by the page: automatic, light or dark. FR : data-sombre est posé par la page : automatique, clair ou sombre. */
 :root:where([data-sombre]) {
@@ -90,14 +95,17 @@
   --non: #ff947f;
   --s1: #3987e5;
   --s2: #d95926;
+  --ico: #4fc0b2;
   color-scheme: dark;
 }
 :root[data-sombre][data-theme="turquoise"] {
+  --ico: #4cc3de;
   --barre: #083f4c;
   --barre2: #0b5b6d;
   --act: #0b7a95;
 }
 :root[data-sombre][data-theme="vert"] {
+  --ico: #86cf9a;
   --sd: 16%;
   --barre: #1d3a26;
   --barre2: #2b5437;
@@ -106,7 +114,11 @@
   --surc: #12261a;
   --act: #2c7a43;
 }
+:root[data-sombre][data-theme="nuit"] {
+  --ico: #5aa2ff;
+}
 :root[data-sombre][data-theme="rouge"] {
+  --ico: #f28f85;
   --sd: 12%;
   --barre: #4d100d;
   --barre2: #6f1b16;
@@ -473,7 +485,7 @@ dd {
 .ports {
   display: flex;
   gap: 0.45rem;
-  background: #0f2f36;
+  background: var(--plaque);
   padding: 0.8rem;
   border-radius: 4px;
   overflow-x: auto;
@@ -488,7 +500,7 @@ dd {
 .port i {
   display: block;
   height: 2rem;
-  border: 2px solid #557077;
+  border: 2px solid var(--plaque2);
   border-radius: 2px;
   margin-bottom: 0.25rem;
 }
@@ -915,7 +927,7 @@ kbd {
 .tuile svg,
 .tache svg {
   grid-row: 1 / span 3;
-  color: var(--act);
+  color: var(--ico);
   width: 1.6rem;
   height: 1.6rem;
 }
@@ -971,7 +983,7 @@ kbd {
 .noeud .ico {
   width: 2.2rem;
   height: 2.2rem;
-  color: var(--act);
+  color: var(--ico);
 }
 .noeud.rt {
   border: 2px solid var(--act);

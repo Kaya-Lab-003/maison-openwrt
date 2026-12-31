@@ -54,7 +54,6 @@
  "Adresse fixe enregistrée.": "Static address saved.",
  "Adresse fixe retirée.": "Static address removed.",
  "Adresse invalide. Exemples : 10.0.0.5 ou 10.0.0.0/24": "Invalid address. Examples: 10.0.0.5 or 10.0.0.0/24",
- "Adresse invalide. Exemples : 192.168.1.20 ou 192.168.1.0/24": "Invalid address. Examples: 192.168.1.20 or 192.168.1.0/24",
  "Adresse publique": "Public address",
  "Adresse source": "Source address",
  "Adresse à joindre": "Address to reach",
@@ -100,7 +99,6 @@
  "Aucun groupe. Un groupe rassemble des adresses à bloquer ou à autoriser d’un coup.": "No groups. A group gathers addresses you can block or allow at once.",
  "Aucun horaire. Ajoutes-en un pour couper Internet à heures fixes.": "No schedules. Add one to cut the internet at set times.",
  "Aucun logiciel.": "No packages.",
- "Aucun nom. Exemple : nas.lan vers 192.168.1.20.": "No names. Example: nas.lan to 192.168.1.20.",
  "Aucun processus.": "No processes.",
  "Aucun réglage de voyant.": "No LED settings.",
  "Aucun réseau": "No network",
@@ -1137,5 +1135,13 @@
  "La page se recharge à la fin et te demande de te reconnecter.": "The page reloads at the end and asks you to sign in again.",
  "Vérifier les mises à jour": "Check for updates",
  "Vérifier à nouveau": "Check again",
- "Maison {0} est installée. Reconnecte-toi.": "Maison {0} is installed. Sign in again."
+ "Maison {0} est installée. Reconnecte-toi.": "Maison {0} is installed. Sign in again.",
+ "Aucun nom. Exemple : nas.lan vers {0}.": "No names. Example: nas.lan to {0}.",
+ "Adresse invalide. Exemples : {0} ou {1}/24": "Invalid address. Examples: {0} or {1}/24",
+ "Adresse fixe hors du réseau": "Static address outside the network",
+ "« {0} » est réservé en {1}, hors de tes réseaux. Corrige-le dans DHCP et DNS.": "“{0}” is reserved as {1}, outside your networks. Correct it in DHCP and DNS.",
+ "Règle sans effet": "Rule with no effect",
+ "Redirection sans effet": "Port forward with no effect",
+ "« {0} » vise {1}, hors de tes réseaux. Corrige-la ou supprime-la dans Politiques.": "“{0}” targets {1}, outside your networks. Correct it or remove it under Policies.",
+ "GitHub a répondu, mais aucune version n’y est publiée pour le moment. Réessaie plus tard.": "GitHub answered, but no version is published there right now. Try again later."
 }

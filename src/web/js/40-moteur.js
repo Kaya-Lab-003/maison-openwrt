@@ -27,6 +27,8 @@ const ZN = () => (fw || []).filter((z) => z[".type"] === "zone").map((z) => z.na
     const i = S.n.find((n) => (n["ipv4-address"] || []).some((a) => memeRes(a.address, ip, a.mask)));
     return (i && (zone(i.interface) || {}).name) || "lan";
   };
+// EN: Example address in the user's own network. FR : Adresse d’exemple dans le réseau de l’utilisateur.
+const exIp = (n) => ((S && (S.ip(S.lan) || {}).address) || "192.168.1.1").replace(/\d+$/, n);
 const nomSimple = (v) =>
     /^[a-z][a-z0-9_]{0,9}$/.test(v)
       ? ""

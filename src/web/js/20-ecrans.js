@@ -66,6 +66,46 @@ const inter = (k, on, nom, f) =>
     title: admin ? "" : "Connecte-toi avec root pour modifier",
     on: f,
   });
+// EN: Is this address outside every network and route of the router? "10.0.0.5" or "10.0.0.0/24", IPv4 only.
+// FR : Cette adresse est-elle hors de tous les réseaux et routes du routeur ? « 10.0.0.5 » ou « 10.0.0.0/24 », IPv4 seulement.
+function horsReseau(s, x) {
+  const [a, m = "32"] = String(x || "").split("/");
+  if (!v4(a) || !/^\d+$/.test(m)) return false;
+  return !s.n.some((i) =>
+    [
+      ...(i["ipv4-address"] || []).map((z) => [z.address, z.mask]),
+      ...(i.route || []).filter((z) => z.mask > 0 && v4(z.target)).map((z) => [z.target, z.mask]),
+    ].some(([b, n]) => memeRes(a, b, Math.min(+m, n))),
+  );
+}
+// EN: Settings left behind after the network changed address: static addresses, rules and port forwards.
+// FR : Réglages oubliés après un changement d’adresse du réseau : adresses fixes, règles et redirections.
+function perimes(s) {
+  // EN: A network that is down has no address here, so we could be wrong: say nothing. FR : Un réseau arrêté n’a pas d’adresse ici, on pourrait se tromper : ne rien dire.
+  if (!s.lan || s.n.some((i) => i.proto === "static" && !(i["ipv4-address"] || []).length)) return [];
+  const local = (z) => z && z !== "*" && !(fw || []).some((q) => q[".type"] === "zone" && q.name === z && q.masq === "1"),
+    faux = (l) => liste(l).find((x) => horsReseau(s, x)),
+    H = (dh || [])
+      .filter((z) => z[".type"] === "host" && horsReseau(s, z.ip))
+      .map((z) => [
+        "Adresse fixe hors du réseau",
+        "« " + (z.name || liste(z.mac)[0] || "?") + " » est réservé en " + z.ip + ", hors de tes réseaux. Corrige-le dans DHCP et DNS.",
+      ]),
+    R = (fw || [])
+      .filter((z) => /^(rule|redirect)$/.test(z[".type"]) && z.enabled !== "0")
+      .map((z) => [
+        z,
+        z[".type"] === "redirect"
+          ? z.target !== "SNAT" && faux(z.dest_ip)
+          : (local(z.src) && faux(z.src_ip)) || (local(z.dest) && faux(z.dest_ip)),
+      ])
+      .filter((z) => z[1])
+      .map(([z, ip]) => [
+        z[".type"] === "redirect" ? "Redirection sans effet" : "Règle sans effet",
+        "« " + (z.name || "Sans nom") + " » vise " + ip + ", hors de tes réseaux. Corrige-la ou supprime-la dans Politiques.",
+      ]);
+  return [...H.slice(0, 3), ...R.slice(0, 3)];
+}
 function conseils(s) {
   const a = [],
     A = (t, x) => a.push(h("li", {}, h("b", {}, t), x)),
@@ -96,6 +136,7 @@ function conseils(s) {
     A("Signal source faible", s.src.signal + " dBm. Rapproche le routeur de la source.");
   if (me.total && (me.available || me.free) < 12582912)
     A("Mémoire presque pleine", "Évite d’ajouter des paquets.");
+  perimes(s).forEach((z) => A(...z));
   return a;
 }
 function classer(champ) {
@@ -232,6 +273,7 @@ function graphe() {
   };
   return box;
 }
+const tunnel = (s, d) => s.n.some((i) => i.proto === "wireguard" && (i.l3_device || i.device || i.interface) === d);
 const prises = (s) =>
   h(
     "div",
@@ -398,7 +440,7 @@ const V = {
               i.up ? "" : "off",
               i.interface,
               et(i.up ? true : null, i.up ? "Actif" : "Inactif"),
-              { static: "Adresse fixe", dhcp: "DHCP", dhcpv6: "DHCPv6" }[i.proto] || i.proto,
+              { static: "Adresse fixe", dhcp: "DHCP", dhcpv6: "DHCPv6", wireguard: "WireGuard", pppoe: "PPPoE" }[i.proto] || i.proto,
               mono(a ? a.address + "/" + a.mask : "—"),
               z ? z.name : "—",
               mono(d.length ? bit(d[0]) : "—"),
@@ -417,7 +459,7 @@ const V = {
                 l.carrier ? "" : "off",
                 x.name,
                 et(l.carrier ? true : null, l.carrier ? "Branché" : "Libre"),
-                x.wireless ? "Wi-Fi" : x.bridge ? "Pont" : l.speed > 0 ? l.speed + " Mbit/s" : "Ethernet",
+                x.wireless ? "Wi-Fi" : tunnel(s, x.name) ? "WireGuard" : x.bridge ? "Pont" : l.speed > 0 ? l.speed + " Mbit/s" : "Ethernet",
                 mono((x.ipaddrs || []).map((y) => y.address).join(", ") || "—"),
                 x.master || "—",
                 mono(d.length ? bit(d[0]) : "—"),

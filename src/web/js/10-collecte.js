@@ -56,6 +56,7 @@ async function lire() {
       ? {
           appareils: ["uci", "get", { config: "dhcp" }],
           carte: ["uci", "get", { config: "dhcp" }],
+          etat: ["uci", "get", { config: "dhcp" }],
           services: ["rc", "list"],
           processus: ["luci", "getProcessList"],
         }[page]
@@ -81,7 +82,7 @@ async function lire() {
   if (extra) {
     const v = x[ke];
     E[page] = v ? 0 : (y[ke] || {}).code || 9;
-    if (page === "appareils" || page === "carte") dh = v ? Object.values(v.values || {}) : null;
+    if (["appareils", "carte", "etat"].includes(page)) dh = v ? Object.values(v.values || {}) : null;
     else if (page === "services") rcs = v;
     else procs = v ? v.result || [] : null;
   }
